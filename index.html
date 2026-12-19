@@ -257,7 +257,6 @@
       { id: 'b4',  name: 'T-Mobile',              amount: 215,  dueDay: 19, tags: ['#CapOne', '#Utility'], balance: 0 },
       { id: 'b5',  name: 'Synchrony #CC',         amount: 83,   dueDay: 19, tags: ['#CC', '#CapOne'], balance: 0 },
       { id: 'b6',  name: 'NFM #CC',               amount: 83,   dueDay: 20, tags: ['#CC', '#CapOne'], balance: 0 },
-      { id: 'b7',  name: 'Nebraska FM #CC',       amount: 83,   dueDay: 20, tags: ['#CC', '#CapOne'], balance: 0 },
       { id: 'b8',  name: 'Allstate',              amount: 215,  dueDay: 20, tags: ['#CitiCC', '#Insurance'], balance: 0 },
       { id: 'b9',  name: 'Bank of America #CC',   amount: 138,  dueDay: 21, tags: ['#CC', '#Chase'], balance: 0 },
       { id: 'b10', name: '#Alex Citi #CC',        amount: 150,  dueDay: 21, tags: ['#Alex', '#CC', '#CapOne'], balance: 0 },
@@ -649,62 +648,62 @@
       document.getElementById('billTags').value = (b.tags || []).join(', ');
       document.getElementById('billBalance').value = b.balance || 0;
       document.getElementById('deleteBillBtn').classList.remove('hidden');
+    document.getElementById('deleteBillBtn').addEventListener('click', () => {
+      const id = document.getElementById('billId').value;
+      if (id) {
+        window.deleteBill(id);
+      }
+      document.getElementById('billModal').classList.add('hidden');
+    });
+
+    document.getElementById('addBillBtn').addEventListener('click', () => {
+      document.getElementById('billModalTitle').textContent = 'Add Bill';
+      document.getElementById('billForm').reset();
+      document.getElementById('billId').value = '';
+      document.getElementById('deleteBillBtn').classList.add('hidden');
       document.getElementById('billModal').classList.remove('hidden');
-    };
-    window.deleteBill = id => {
-      state.bills = state.bills.filter(x => x.id !== id);
-      delete state.overrides[id];
-      Object.keys(state.paid).forEach(k => {
-        if (k.endsWith('_' + id)) delete state.paid[k];
-      });
+    });
+
+    document.getElementById('cancelBillBtn').addEventListener('click', () => {
+      document.getElementById('billModal').classList.add('hidden');
+    });
+
+    document.getElementById('billForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const id = document.getElementById('billId').value;
+      const name = document.getElementById('billName').value.trim();
+      const amount = parseFloat(document.getElementById('billAmount').value) || 0;
+      const dueDay = parseInt(document.getElementById('billDueDay').value, 10) || 1;
+      const tagsRaw = document.getElementById('billTags').value;
+      const tags = tagsRaw
+        .split(',')
+        .map(t => t.trim())
+        .filter(Boolean)
+        .map(t => (t.startsWith('#') ? t : '#' + t));
+      const balance = parseFloat(document.getElementById('billBalance').value) || 0;
+
+      if (id) {
+        const existing = state.bills.find(x => x.id === id);
+        if (existing) {
+          existing.name = name;
+          existing.amount = amount;
+          existing.dueDay = dueDay;
+          existing.tags = tags;
+          existing.balance = balance;
+        }
+      } else {
+        state.bills.push({
+          id: 'b_' + Date.now(),
+          name,
+          amount,
+          dueDay,
+          tags,
+          balance
+        });
+      }
       saveState();
       render();
-    };
-
-    // Event Listeners
-    document.getElementById('darkModeBtn').addEventListener('click', () => {
-      state.darkMode = !state.darkMode;
-      saveState();
-      applyDarkMode();
-    });
-
-    document.getElementById('paycheckAmount').addEventListener('change', e => {
-      state.paycheckAmount = parseFloat(e.target.value) || 0;
-      saveState();
-      render();
-    });
-
-    document.getElementById('paydayStart').addEventListener('change', e => {
-      state.paydayStart = e.target.value;
-      saveState();
-      render();
-    });
-
-    document.getElementById('tabPaycheck').addEventListener('click', () => {
-      document.getElementById('paycheckView').classList.remove('hidden');
-      document.getElementById('categoriesView').classList.add('hidden');
-      document.getElementById('spendingView').classList.add('hidden');
-      document.getElementById('tabPaycheck').className = 'py-2 rounded-xl text-xs sm:text-sm font-semibold transition bg-white dark:bg-slate-800 shadow-sm text-slate-900 dark:text-white';
-      document.getElementById('tabCategories').className = 'py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
-      document.getElementById('tabSpending').className = 'py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
-    });
-
-    document.getElementById('tabCategories').addEventListener('click', () => {
-      document.getElementById('paycheckView').classList.add('hidden');
-      document.getElementById('categoriesView').classList.remove('hidden');
-      document.getElementById('spendingView').classList.add('hidden');
-      document.getElementById('tabCategories').className = 'py-2 rounded-xl text-xs sm:text-sm font-semibold transition bg-white dark:bg-slate-800 shadow-sm text-slate-900 dark:text-white';
-      document.getElementById('tabPaycheck').className = 'py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
-      document.getElementById('tabSpending').className = 'py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
-    });
-
-    document.getElementById('tabSpending').addEventListener('click', () => {
-      document.getElementById('paycheckView').classList.add('hidden');
-      document.getElementById('categoriesView').classList.add('hidden');
-      document.getElementById('spendingView').classList.remove('hidden');
-      document.getElementById('tabSpending').className = 'py-2 rounded-xl text-xs sm:text-sm font-semibold transition bg-white dark:bg-slate-800 shadow-sm text-slate-900 dark:text-white';
-      document.getElementById('tabPaycheck').className = 'py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
-      document.getElementById('tabCategories').className = 'py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
+      document.getElementById('billModal').classList.add('hidden');
     });
 
     document.getElementById('spendingForm').addEventListener('submit', e => {
