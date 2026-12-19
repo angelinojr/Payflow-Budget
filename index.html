@@ -631,6 +631,53 @@
     }
 
     // Actions
+    window.selectPeriod = i => {
+      state.selectedPeriod = i;
+      saveState();
+      render();
+    };
+    window.setTag = t => {
+      state.activeTag = t;
+      saveState();
+      render();
+    };
+    window.togglePaid = key => {
+      state.paid[key] = !state.paid[key];
+      saveState();
+      render();
+    };
+    window.updateAmount = (id, val) => {
+      const b = state.bills.find(x => x.id === id);
+      if (b) {
+        b.amount = parseFloat(val) || 0;
+        saveState();
+        render();
+      }
+    };
+    window.updateBalance = (id, val) => {
+      const b = state.bills.find(x => x.id === id);
+      if (b) {
+        b.balance = parseFloat(val) || 0;
+        saveState();
+        render();
+      }
+    };
+    window.moveBill = (id, delta) => {
+      const cur = state.overrides[id] !== undefined ? state.overrides[id] : state.selectedPeriod;
+      const next = Math.max(0, Math.min(3, cur + delta));
+      state.overrides[id] = next;
+      saveState();
+      render();
+    };
+    window.deleteBill = id => {
+      state.bills = state.bills.filter(x => x.id !== id);
+      delete state.overrides[id];
+      Object.keys(state.paid).forEach(k => {
+        if (k.endsWith('_' + id)) delete state.paid[k];
+      });
+      saveState();
+      render();
+    };
     window.deleteSpending = (periodKey, id) => {
       if (!state.spending || !state.spending[periodKey]) return;
       state.spending[periodKey] = state.spending[periodKey].filter(x => x.id !== id);
@@ -648,6 +695,59 @@
       document.getElementById('billTags').value = (b.tags || []).join(', ');
       document.getElementById('billBalance').value = b.balance || 0;
       document.getElementById('deleteBillBtn').classList.remove('hidden');
+      document.getElementById('billModal').classList.remove('hidden');
+    };
+
+    // Paycheck inputs
+    document.getElementById('paycheckAmount').addEventListener('change', e => {
+      state.paycheckAmount = parseFloat(e.target.value) || 0;
+      saveState();
+      render();
+    });
+    document.getElementById('paydayStart').addEventListener('change', e => {
+      if (e.target.value) {
+        state.paydayStart = e.target.value;
+        saveState();
+        render();
+      }
+    });
+
+    // Dark Mode
+    document.getElementById('darkModeBtn').addEventListener('click', () => {
+      state.darkMode = !state.darkMode;
+      saveState();
+      applyDarkMode();
+    });
+
+    // View Tabs
+    const tabBtns = {
+      paycheck: document.getElementById('tabPaycheck'),
+      categories: document.getElementById('tabCategories'),
+      spending: document.getElementById('tabSpending')
+    };
+    const views = {
+      paycheck: document.getElementById('paycheckView'),
+      categories: document.getElementById('categoriesView'),
+      spending: document.getElementById('spendingView')
+    };
+    function switchTab(active) {
+      Object.keys(views).forEach(k => {
+        if (k === active) {
+          views[k].classList.remove('hidden');
+          tabBtns[k].classList.add('bg-white', 'dark:bg-slate-800', 'shadow-sm', 'text-slate-900', 'dark:text-white');
+          tabBtns[k].classList.remove('text-slate-600', 'dark:text-slate-400');
+        } else {
+          views[k].classList.add('hidden');
+          tabBtns[k].classList.remove('bg-white', 'dark:bg-slate-800', 'shadow-sm', 'text-slate-900', 'dark:text-white');
+          tabBtns[k].classList.add('text-slate-600', 'dark:text-slate-400');
+        }
+      });
+    }
+    tabBtns.paycheck.addEventListener('click', () => switchTab('paycheck'));
+    tabBtns.categories.addEventListener('click', () => switchTab('categories'));
+    tabBtns.spending.addEventListener('click', () => switchTab('spending'));
+
+    // Bill Modal Buttons
     document.getElementById('deleteBillBtn').addEventListener('click', () => {
       const id = document.getElementById('billId').value;
       if (id) {
