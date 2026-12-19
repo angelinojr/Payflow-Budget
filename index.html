@@ -4,111 +4,148 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>PayFlow — Biweekly Paycheck Budget</title>
+
+  <!-- iOS Home Screen / PWA Meta Tags -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="PayFlow" />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23059669'/%3E%3Ctext x='90' y='118' font-family='Inter,Arial,sans-serif' font-size='88' font-weight='800' text-anchor='middle' fill='%23ffffff'%3E$%3C/text%3E%3C/svg%3E" />
+
+  <!-- Tailwind CSS with class-based dark mode -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
-      darkMode: 'class'
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] }
+        }
+      }
     };
   </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
   <style>
-    * { -webkit-tap-highlight-color: transparent; }
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    body { font-family: 'Inter', system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200">
-  <div id="app" class="max-w-3xl mx-auto px-4 py-6 pb-24">
+  <!-- Main Container -->
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 pb-24 pt-4 sm:pt-6">
+
     <!-- Top Header -->
     <header class="flex items-center justify-between gap-3 mb-5">
-      <div>
-        <h1 class="text-2xl font-bold tracking-tight flex items-center gap-2">
-          <span class="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-600 text-white text-sm font-black">$</span>
-          PayFlow
-        </h1>
-        <p id="profileSubtitle" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Biweekly Paycheck & Debt Tracker</p>
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-emerald-600 text-white flex items-center justify-center font-extrabold text-xl shadow-sm">$</div>
+        <div>
+          <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight leading-tight">PayFlow</h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Biweekly Paycheck Budget</p>
+        </div>
       </div>
+
       <div class="flex items-center gap-2">
-        <button id="darkModeBtn" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition" title="Toggle Dark Mode">
-          Dark
+        <!-- Dark Mode Toggle -->
+        <button id="darkModeBtn" title="Toggle Dark Mode" class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <span id="darkModeIcon" class="text-base leading-none">🌙</span>
         </button>
-        <button id="profileBtn" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+
+        <!-- Profile & Cloud Sync -->
+        <button id="profileBtn" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm text-xs sm:text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition">
           Profile / Sync
+        </button>
+
+        <!-- Add Bill Button -->
+        <button id="addBillBtn" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+          + Bill
         </button>
       </div>
     </header>
 
     <!-- View Tabs -->
-    <div class="grid grid-cols-3 gap-2 p-1 rounded-2xl bg-slate-200/70 dark:bg-slate-900 mb-5">
-      <button id="tabPaycheck" class="py-2 rounded-xl text-xs sm:text-sm font-semibold transition bg-white dark:bg-slate-800 shadow-sm text-slate-900 dark:text-white">
+    <nav class="flex gap-1.5 p-1 bg-slate-200/70 dark:bg-slate-900 rounded-2xl mb-5 overflow-x-auto no-scrollbar">
+      <button data-tab="budget" class="tab-btn flex-1 min-w-[110px] py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold transition bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm">
         Paycheck Budget
       </button>
-      <button id="tabCategories" class="py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+      <button data-tab="categories" class="tab-btn flex-1 min-w-[120px] py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
         Categories &amp; Debt
       </button>
-      <button id="tabSpending" class="py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+      <button data-tab="spending" class="tab-btn flex-1 min-w-[130px] py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
         Spending Summaries
       </button>
-    </div>
+    </nav>
 
-    <!-- PAYCHECK VIEW -->
-    <section id="paycheckView" class="space-y-5">
-      <!-- Paycheck Settings -->
-      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+    <!-- ==================== TAB 1: PAYCHECK BUDGET ==================== -->
+    <section id="tab-budget" class="space-y-5">
+      <!-- Paycheck Settings Bar -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Biweekly Paycheck Amount ($)</label>
-            <input id="paycheckAmount" type="number" step="0.01" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Biweekly Paycheck Amount ($)</label>
+            <input id="paycheckAmountInput" type="number" step="0.01" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
           <div>
-            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Next Payday Date</label>
-            <input id="paydayStart" type="date" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Next / Anchor Payday</label>
+            <input id="anchorPaydayInput" type="date" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
         </div>
-
-        <!-- Period Selector -->
-        <div id="periodTabs" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
       </div>
+
+      <!-- Paycheck Period Switcher -->
+      <div id="periodTabs" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
 
       <!-- Summary Cards -->
-      <div class="grid grid-cols-3 gap-3">
-        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-3.5 shadow-sm">
-          <div class="text-xs text-slate-500 dark:text-slate-400">Paycheck</div>
-          <div id="summaryIncome" class="text-lg sm:text-xl font-bold mt-0.5">$0.00</div>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3.5 shadow-sm">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Paycheck</p>
+          <p id="summaryIncome" class="text-lg sm:text-xl font-extrabold mt-0.5">$0</p>
         </div>
-        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-3.5 shadow-sm">
-          <div class="text-xs text-slate-500 dark:text-slate-400">Bills Due</div>
-          <div id="summaryBills" class="text-lg sm:text-xl font-bold text-rose-600 dark:text-rose-400 mt-0.5">$0.00</div>
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3.5 shadow-sm">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Bills Due</p>
+          <p id="summaryBills" class="text-lg sm:text-xl font-extrabold text-rose-600 dark:text-rose-400 mt-0.5">$0</p>
         </div>
-        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-3.5 shadow-sm">
-          <div class="text-xs text-slate-500 dark:text-slate-400">Safe to Spend</div>
-          <div id="summaryLeft" class="text-lg sm:text-xl font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">$0.00</div>
-          <div id="summaryDaily" class="text-[11px] text-slate-500 dark:text-slate-400">$0/day</div>
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3.5 shadow-sm">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Spending</p>
+          <p id="summarySpending" class="text-lg sm:text-xl font-extrabold text-amber-600 dark:text-amber-400 mt-0.5">$0</p>
+        </div>
+        <div class="bg-emerald-600 text-white rounded-2xl p-3.5 shadow-sm">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-emerald-100">Safe to Spend</p>
+          <p id="summarySafe" class="text-lg sm:text-xl font-extrabold mt-0.5">$0</p>
+          <p id="summaryDaily" class="text-[11px] text-emerald-100 mt-0.5">$0/day</p>
         </div>
       </div>
 
-      <!-- Tag Filter & Payment Source Summary -->
-      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
-        <div class="flex items-center justify-between mb-2">
-          <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Filter by Tag</h2>
-          <button id="addBillBtn" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">+ Add Bill</button>
-        </div>
-        <div id="tagFilterBar" class="flex flex-wrap gap-1.5 mb-3"></div>
-        <div id="sourceBreakdown" class="flex flex-wrap gap-2 text-xs text-slate-600 dark:text-slate-300 border-t border-slate-100 dark:border-slate-800 pt-2.5"></div>
-      </div>
+      <!-- Payment Source Quick Summary -->
+      <div id="sourceSummaryBar" class="flex flex-wrap gap-2"></div>
 
-      <!-- Bills Due List -->
-      <div class="space-y-2.5" id="billsDueList"></div>
+      <!-- Tag Filter Pills -->
+      <div id="tagFilterBar" class="flex flex-wrap gap-1.5"></div>
 
-      <!-- Spending Section -->
-      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm space-y-3">
+      <!-- Bills Due in This Paycheck -->
+      <div class="space-y-2.5">
         <div class="flex items-center justify-between">
-          <h2 class="text-sm font-bold">Spending</h2>
-          <span id="periodSpendingTotal" class="text-xs font-semibold text-rose-600 dark:text-rose-400">$0.00 spent</span>
+          <h2 class="text-sm font-bold text-slate-700 dark:text-slate-200">Bills Due in This Paycheck</h2>
+          <span class="text-[11px] text-slate-500 dark:text-slate-400">Tap any $ amount to adjust</span>
         </div>
+        <div id="billsList" class="space-y-2.5"></div>
+      </div>
+
+      <!-- Spending Tracker for Active Paycheck -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-sm font-bold">Spending</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Deducted from Safe to Spend for this paycheck</p>
+          </div>
+          <span id="periodSpendingTotal" class="text-sm font-extrabold text-amber-600 dark:text-amber-400">$0.00</span>
+        </div>
+
         <form id="spendingForm" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-          <input id="spendAmount" type="number" step="0.01" placeholder="Amount ($)" required class="sm:col-span-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" />
+          <input id="spendAmount" type="number" step="0.01" min="0.01" required placeholder="$ Amount" class="sm:col-span-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" />
           <select id="spendCategory" class="sm:col-span-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm">
             <option value="Gas">Gas</option>
             <option value="Groceries">Groceries</option>
@@ -117,124 +154,127 @@
             <option value="Misc">Misc</option>
           </select>
           <input id="spendNote" type="text" placeholder="Note (optional)" class="sm:col-span-4 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" />
-          <button type="submit" class="sm:col-span-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold py-2 transition">Add</button>
+          <button type="submit" class="sm:col-span-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold py-2 px-3 transition">Add</button>
         </form>
-        <div id="periodSpendingList" class="space-y-1.5"></div>
+
+        <div id="spendingList" class="space-y-2 pt-1"></div>
       </div>
     </section>
 
-    <!-- CATEGORIES & DEBT VIEW -->
-    <section id="categoriesView" class="hidden space-y-5">
-      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm flex items-center justify-between">
+    <!-- ==================== TAB 2: CATEGORIES & DEBT ==================== -->
+    <section id="tab-categories" class="hidden space-y-5">
+      <div class="bg-slate-900 dark:bg-emerald-950/60 border border-slate-800 dark:border-emerald-900 text-white rounded-2xl p-5 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div>
-          <div class="text-xs text-slate-500 dark:text-slate-400">Total Monthly Bills</div>
-          <div id="totalMonthlyBills" class="text-2xl font-bold">$0.00</div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-300">Total Debt Owed</p>
+          <p id="totalDebtDisplay" class="text-3xl font-extrabold mt-0.5">$0.00</p>
         </div>
-        <div class="text-right">
-          <div class="text-xs text-slate-500 dark:text-slate-400">Total Debt Owed</div>
-          <div id="totalDebtOwed" class="text-2xl font-bold text-rose-600 dark:text-rose-400">$0.00</div>
+        <div class="text-left sm:text-right">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-300">Total Monthly Bills</p>
+          <p id="totalMonthlyDisplay" class="text-xl font-bold mt-0.5">$0.00</p>
         </div>
       </div>
 
-      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
-        <h2 class="text-sm font-bold mb-3">By Category</h2>
-        <div id="categorySummaryList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+      <div class="space-y-2.5">
+        <h2 class="text-sm font-bold text-slate-700 dark:text-slate-200">By Payment Source</h2>
+        <div id="paymentSourcesGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
       </div>
 
-      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
-        <h2 class="text-sm font-bold mb-3">By Payment Source</h2>
-        <div id="paymentSourceSummaryList" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+      <div class="space-y-2.5">
+        <h2 class="text-sm font-bold text-slate-700 dark:text-slate-200">By Category</h2>
+        <div id="categoriesGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
       </div>
 
-      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
-        <h2 class="text-sm font-bold mb-1">Debt &amp; Balance Tracker</h2>
-        <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">Enter the total balance owed on each credit card or loan.</p>
-        <div id="debtTrackerList" class="space-y-2"></div>
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold">Credit Cards &amp; Loans Balance Tracker</h2>
+          <span class="text-[11px] text-slate-500 dark:text-slate-400">Auto-saves on edit</span>
+        </div>
+        <div id="debtTrackerList" class="divide-y divide-slate-100 dark:divide-slate-800"></div>
       </div>
     </section>
 
-    <!-- SPENDING SUMMARIES VIEW -->
-    <section id="spendingView" class="hidden space-y-5">
-      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm flex items-center justify-between">
-        <div>
-          <div class="text-xs text-slate-500 dark:text-slate-400">Total Logged Spending</div>
-          <div id="totalAllSpending" class="text-2xl font-bold text-rose-600 dark:text-rose-400">$0.00</div>
+    <!-- ==================== TAB 3: SPENDING SUMMARIES ==================== -->
+    <section id="tab-spending" class="hidden space-y-5">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">All-Time Tracked Spending</p>
+          <p id="allTimeSpendingTotal" class="text-2xl font-extrabold text-amber-600 dark:text-amber-400 mt-1">$0.00</p>
         </div>
-        <div class="text-right">
-          <div class="text-xs text-slate-500 dark:text-slate-400">Top Category</div>
-          <div id="topSpendCategory" class="text-lg font-bold">—</div>
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Top Category</p>
+          <p id="topSpendingCategory" class="text-2xl font-extrabold mt-1">—</p>
         </div>
       </div>
 
-      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
-        <h2 class="text-sm font-bold mb-3">Spending by Category</h2>
-        <div id="spendingCategoryBreakdown" class="space-y-3"></div>
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm space-y-3">
+        <h2 class="text-sm font-bold">Spending by Category</h2>
+        <div id="spendingCategoryBars" class="space-y-3"></div>
       </div>
 
-      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
-        <h2 class="text-sm font-bold mb-3">By Paycheck Period</h2>
-        <div id="spendingByPeriodList" class="space-y-2"></div>
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm space-y-3">
+        <h2 class="text-sm font-bold">By Paycheck Period</h2>
+        <div id="spendingPeriodHistory" class="space-y-2.5"></div>
       </div>
     </section>
   </div>
 
-  <!-- Add/Edit Bill Modal -->
-  <div id="billModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 w-full max-w-md p-5 shadow-xl">
-      <h3 id="billModalTitle" class="text-lg font-bold mb-4">Add Bill</h3>
+  <!-- ==================== ADD / EDIT BILL MODAL ==================== -->
+  <div id="billModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-md p-5 shadow-xl space-y-4">
+      <h3 id="billModalTitle" class="text-lg font-extrabold">Add Bill</h3>
       <form id="billForm" class="space-y-3">
-        <input type="hidden" id="billId" />
+        <input id="billId" type="hidden" />
         <div>
-          <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Bill Name</label>
-          <input id="billName" required class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" />
+          <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Title</label>
+          <input id="billTitle" required placeholder="e.g. T-Mobile" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" />
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Amount ($)</label>
+            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Amount ($)</label>
             <input id="billAmount" type="number" step="0.01" required class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" />
           </div>
           <div>
-            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Due Day (1–31)</label>
+            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Due Day (1–31)</label>
             <input id="billDueDay" type="number" min="1" max="31" required class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" />
           </div>
         </div>
         <div>
-          <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Tags (comma separated, e.g. #CitiCC, #Utility)</label>
-          <input id="billTags" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" />
+          <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Tags (comma separated)</label>
+          <input id="billTags" placeholder="CitiCC, Utility, Loan, CC" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" />
         </div>
         <div>
-          <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Total Balance Owed ($) — optional</label>
-          <input id="billBalance" type="number" step="0.01" placeholder="0.00" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" />
+          <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Total Balance Owed ($) — optional</label>
+          <input id="billBalance" type="number" step="0.01" placeholder="For credit cards or loans" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" />
         </div>
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" id="deleteBillBtn" class="hidden mr-auto px-4 py-2 rounded-xl text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-sm font-semibold">Delete</button>
-          <button type="button" id="cancelBillBtn" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-medium">Cancel</button>
-          <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold">Save Bill</button>
+        <div class="flex items-center justify-between pt-2 gap-2">
+          <button id="deleteBillBtn" type="button" class="hidden px-3 py-2 rounded-xl bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-400 text-xs font-semibold hover:bg-rose-200 dark:hover:bg-rose-900/60">
+            Delete Bill
+          </button>
+          <div class="flex gap-2 ml-auto">
+            <button id="cancelBillBtn" type="button" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">Cancel</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Save Bill</button>
+          </div>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- Profile / Backup Modal -->
-  <div id="profileModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 w-full max-w-md p-5 shadow-xl space-y-4">
+  <!-- ==================== PROFILE / SYNC MODAL ==================== -->
+  <div id="profileModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-md p-5 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
-        <h3 class="text-lg font-bold">Profile &amp; Sync</h3>
-        <button id="closeProfileBtn" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xl leading-none">&times;</button>
+        <h3 class="text-lg font-extrabold">Profile &amp; Sync</h3>
+        <button id="closeProfileBtn" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-lg font-bold">&times;</button>
       </div>
-      <div class="space-y-3">
-        <div>
-          <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Your Name</label>
-          <input id="profileName" placeholder="e.g. Alex" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" />
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">4-Digit Quick PIN (optional)</label>
-          <input id="profilePin" maxlength="4" placeholder="1234" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" />
-        </div>
-        <button id="saveProfileBtn" class="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold">Save Profile</button>
+
+      <div class="space-y-2.5">
+        <input id="profileName" placeholder="Your Name" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" />
+        <input id="profilePin" maxlength="4" placeholder="4-digit PIN (optional)" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" />
+        <button id="saveProfileBtn" class="w-full py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold">Save Profile</button>
       </div>
+
       <div class="border-t border-slate-200 dark:border-slate-800 pt-3 space-y-2">
-        <p class="text-xs text-slate-500 dark:text-slate-400">Since this app runs privately in your browser, use backup/restore to move your saved bills between devices:</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Backup or move your saved bills between devices:</p>
         <div class="grid grid-cols-2 gap-2">
           <button id="exportBtn" class="py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">Export Backup</button>
           <label class="py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 text-center cursor-pointer">
@@ -242,58 +282,75 @@
             <input id="importInput" type="file" accept=".json" class="hidden" />
           </label>
         </div>
-        <button id="resetDefaultsBtn" class="w-full py-2 rounded-xl text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40">Reload All 43 Default Bills</button>
+        <button id="resetDefaultsBtn" class="w-full py-2 rounded-xl text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40">Reload Default Bills</button>
+      </div>
+
+      <!-- Shared Cloud Sync (JSONBin) -->
+      <div class="border-t border-slate-200 dark:border-slate-800 pt-3 space-y-2">
+        <div class="flex items-center justify-between">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Shared Cloud Sync (You &amp; Wife)</h4>
+          <span id="cloudSyncStatus" class="text-[11px] text-slate-400">Not linked</span>
+        </div>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Paste a free JSONBin Bin ID &amp; X-Master-Key so both phones can push and pull updates.</p>
+        <input id="cloudBinId" placeholder="Bin ID (e.g. 6764...)" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-1.5 text-xs" />
+        <input id="cloudApiKey" type="password" placeholder="X-Master-Key" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-1.5 text-xs" />
+        <div class="grid grid-cols-3 gap-2">
+          <button id="saveCloudConfigBtn" class="py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">Save Keys</button>
+          <button id="pushCloudBtn" class="py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Push Update</button>
+          <button id="pullCloudBtn" class="py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold">Pull Latest</button>
+        </div>
       </div>
     </div>
   </div>
 
   <script>
-    const STORAGE_KEY = 'payflow_state_v3';
+    const STORAGE_KEY = 'payflow_state_v5';
 
+    // Default Monthly Bills (Nebraska FM duplicate & #Manual tag removed)
     const DEFAULT_BILLS = [
-      { id: 'b1',  name: '#Alex CapOne #CC',      amount: 68,   dueDay: 18, tags: ['#Alex', '#CC', '#CapOne'], balance: 0 },
-      { id: 'b2',  name: 'TPCU Toyota',           amount: 466,  dueDay: 18, tags: ['#CapOne', '#Loan'], balance: 0 },
-      { id: 'b3',  name: 'Slate ChaseCC',         amount: 40,   dueDay: 18, tags: ['#Chase', '#CC'], balance: 0 },
-      { id: 'b4',  name: 'T-Mobile',              amount: 215,  dueDay: 19, tags: ['#CapOne', '#Utility'], balance: 0 },
-      { id: 'b5',  name: 'Synchrony #CC',         amount: 83,   dueDay: 19, tags: ['#CC', '#CapOne'], balance: 0 },
-      { id: 'b6',  name: 'NFM #CC',               amount: 83,   dueDay: 20, tags: ['#CC', '#CapOne'], balance: 0 },
-      { id: 'b8',  name: 'Allstate',              amount: 215,  dueDay: 20, tags: ['#CitiCC', '#Insurance'], balance: 0 },
-      { id: 'b9',  name: 'Bank of America #CC',   amount: 138,  dueDay: 21, tags: ['#CC', '#Chase'], balance: 0 },
-      { id: 'b10', name: '#Alex Citi #CC',        amount: 150,  dueDay: 21, tags: ['#Alex', '#CC', '#CapOne'], balance: 0 },
-      { id: 'b11', name: "Macy's #CC",            amount: 60,   dueDay: 21, tags: ['#CC', '#CapOne'], balance: 0 },
-      { id: 'b12', name: 'Cherry',                amount: 124,  dueDay: 22, tags: ['#CapOne', '#Loan'], balance: 0 },
-      { id: 'b13', name: 'Peacock',               amount: 14,   dueDay: 23, tags: ['#CitiCC', '#Member'], balance: 0 },
-      { id: 'b14', name: 'Hulu',                  amount: 38,   dueDay: 24, tags: ['#CitiCC', '#Member'], balance: 0 },
-      { id: 'b15', name: 'TPCU Personal',         amount: 588,  dueDay: 24, tags: ['#CapOne', '#Loan'], balance: 0 },
-      { id: 'b16', name: 'Affirm RockAuto',       amount: 88,   dueDay: 27, tags: ['#Chase', '#Loan'], balance: 0 },
-      { id: 'b17', name: 'JCPenney CC',           amount: 262,  dueDay: 27, tags: ['#CapOne', '#CC'], balance: 0 },
-      { id: 'b18', name: 'AAA Roadside',          amount: 10,   dueDay: 28, tags: ['#CitiCC', '#Member'], balance: 0 },
-      { id: 'b19', name: 'Affirm AA',             amount: 100,  dueDay: 28, tags: ['#Chase', '#Loan'], balance: 0 },
-      { id: 'b20', name: 'Affirm iPad',           amount: 66,   dueDay: 28, tags: ['#Chase', '#Loan'], balance: 0 },
-      { id: 'b21', name: 'Ring',                  amount: 11,   dueDay: 29, tags: ['#CitiCC', '#Member'], balance: 0 },
-      { id: 'b22', name: 'Octopus Energy',        amount: 80,   dueDay: 30, tags: ['#CitiCC', '#Utility'], balance: 0 },
-      { id: 'b23', name: 'Apple CC',              amount: 25,   dueDay: 30, tags: ['#Chase', '#CC'], balance: 0 },
-      { id: 'b24', name: 'Freedom Mortgage',      amount: 1815, dueDay: 1,  tags: ['#CapOne', '#Loan'], balance: 0 },
-      { id: 'b25', name: 'CapOne CC',             amount: 25,   dueDay: 1,  tags: ['#CapOne', '#CC'], balance: 0 },
-      { id: 'b26', name: 'Affirm Marriot',        amount: 64,   dueDay: 2,  tags: ['#Chase', '#Loan'], balance: 0 },
-      { id: 'b27', name: "#Alex Sam's CC",        amount: 93,   dueDay: 3,  tags: ['#Alex', '#CapOne', '#CC'], balance: 0 },
-      { id: 'b28', name: 'SBA #Loan',             amount: 75,   dueDay: 3,  tags: ['#Loan', '#Chase'], balance: 0 },
-      { id: 'b29', name: 'PayPal #Credit',        amount: 77,   dueDay: 3,  tags: ['#CC', '#CapOne'], balance: 0 },
-      { id: 'b30', name: 'Sunbit #Loan',          amount: 160,  dueDay: 6,  tags: ['#Loan', '#CapOne'], balance: 0 },
-      { id: 'b31', name: 'PayPal #CC',            amount: 48,   dueDay: 7,  tags: ['#CC', '#CapOne'], balance: 0 },
-      { id: 'b32', name: 'Amazon Prime',          amount: 15,   dueDay: 9,  tags: ['#CapOne', '#Member'], balance: 0 },
-      { id: 'b33', name: 'Affirm StubHub',        amount: 138,  dueDay: 9,  tags: ['#Chase', '#Loan'], balance: 0 },
-      { id: 'b34', name: 'Spotify',               amount: 19,   dueDay: 9,  tags: ['#CitiCC', '#Member'], balance: 0 },
-      { id: 'b35', name: 'Citi Business #CC',     amount: 80,   dueDay: 9,  tags: ['#CC', '#CapOne'], balance: 0 },
-      { id: 'b36', name: '#Alex Chase #CC',       amount: 164,  dueDay: 12, tags: ['#Alex', '#CC', '#CapOne'], balance: 0 },
-      { id: 'b37', name: 'Spectrum Internet',     amount: 75,   dueDay: 14, tags: ['#CapOneCC', '#Utility'], balance: 0 },
-      { id: 'b38', name: 'Angel Citi #CC',        amount: 110,  dueDay: 14, tags: ['#CC', '#CapOne'], balance: 0 },
-      { id: 'b39', name: 'Whitewater Car Wash',   amount: 23,   dueDay: 14, tags: ['#CitiCC', '#Member'], balance: 0 },
-      { id: 'b40', name: 'Culleoka Water',        amount: 72,   dueDay: 15, tags: ['#CitiCC', '#Utility'], balance: 0 },
-      { id: 'b41', name: 'AAA Life #Insurance',   amount: 75,   dueDay: 15, tags: ['#Insurance', '#CitiCC'], balance: 0 },
-      { id: 'b42', name: 'CareCredit #CC',        amount: 198,  dueDay: 15, tags: ['#CC', '#CapOne'], balance: 0 },
-      { id: 'b43', name: 'CapOne Business #CC',   amount: 70,   dueDay: 17, tags: ['#CC', '#CapOne'], balance: 0 },
-      { id: 'b44', name: 'Chase #CC',             amount: 45,   dueDay: 17, tags: ['#CC', '#CapOne'], balance: 0 }
+      { id: 'b1', title: '#Alex CapOne #CC', amount: 68, dueDay: 18, tags: ['CapOne', 'CC', 'Alex'], balance: 0 },
+      { id: 'b2', title: 'TPCU Toyota', amount: 466, dueDay: 18, tags: ['CapOne', 'Loan'], balance: 0 },
+      { id: 'b3', title: 'Slate ChaseCC', amount: 40, dueDay: 18, tags: ['Chase', 'CC'], balance: 0 },
+      { id: 'b4', title: 'T-Mobile', amount: 215, dueDay: 19, tags: ['CapOne', 'Utility'], balance: 0 },
+      { id: 'b5', title: 'Synchrony #CC', amount: 83, dueDay: 19, tags: ['CapOne', 'CC'], balance: 0 },
+      { id: 'b6', title: 'NFM #CC', amount: 83, dueDay: 20, tags: ['CapOne', 'CC'], balance: 0 },
+      { id: 'b7', title: 'Allstate', amount: 215, dueDay: 20, tags: ['CitiCC', 'Insurance'], balance: 0 },
+      { id: 'b8', title: 'Bank of America #CC', amount: 138, dueDay: 21, tags: ['Chase', 'CC'], balance: 0 },
+      { id: 'b9', title: '#Alex Citi #CC', amount: 150, dueDay: 21, tags: ['CapOne', 'CC', 'Alex'], balance: 0 },
+      { id: 'b10', title: "Macy's #CC", amount: 60, dueDay: 21, tags: ['CapOne', 'CC'], balance: 0 },
+      { id: 'b11', title: 'Cherry', amount: 124, dueDay: 22, tags: ['CapOne', 'Loan'], balance: 0 },
+      { id: 'b12', title: 'Peacock', amount: 14, dueDay: 23, tags: ['CitiCC', 'Member'], balance: 0 },
+      { id: 'b13', title: 'Hulu', amount: 38, dueDay: 24, tags: ['CitiCC', 'Member'], balance: 0 },
+      { id: 'b14', title: 'TPCU Personal', amount: 588, dueDay: 24, tags: ['CapOne', 'Loan'], balance: 0 },
+      { id: 'b15', title: 'Affirm RockAuto', amount: 88, dueDay: 27, tags: ['Chase', 'Loan'], balance: 0 },
+      { id: 'b16', title: 'JCPenney CC', amount: 262, dueDay: 27, tags: ['CapOne', 'CC'], balance: 0 },
+      { id: 'b17', title: 'AAA Roadside', amount: 10, dueDay: 28, tags: ['CitiCC', 'Member'], balance: 0 },
+      { id: 'b18', title: 'Affirm AA', amount: 100, dueDay: 28, tags: ['Chase', 'Loan'], balance: 0 },
+      { id: 'b19', title: 'Affirm ipad', amount: 66, dueDay: 28, tags: ['Chase', 'Loan'], balance: 0 },
+      { id: 'b20', title: 'Ring', amount: 11, dueDay: 29, tags: ['CitiCC', 'Member'], balance: 0 },
+      { id: 'b21', title: 'Octopus Energy', amount: 80, dueDay: 30, tags: ['CitiCC', 'Utility'], balance: 0 },
+      { id: 'b22', title: 'Apple CC', amount: 25, dueDay: 30, tags: ['Chase', 'CC'], balance: 0 },
+      { id: 'b23', title: 'Freedom Mortgage', amount: 1815, dueDay: 1, tags: ['CapOne', 'Loan'], balance: 0 },
+      { id: 'b24', title: 'CapOne CC', amount: 25, dueDay: 1, tags: ['CapOne', 'CC'], balance: 0 },
+      { id: 'b25', title: 'Affirm Marriot', amount: 64, dueDay: 2, tags: ['Chase', 'Loan'], balance: 0 },
+      { id: 'b26', title: "#Alex Sam's CC", amount: 93, dueDay: 3, tags: ['CapOne', 'CC', 'Alex'], balance: 0 },
+      { id: 'b27', title: 'SBA #Loan', amount: 75, dueDay: 3, tags: ['Chase', 'Loan'], balance: 0 },
+      { id: 'b28', title: 'PayPal #Credit', amount: 77, dueDay: 3, tags: ['CapOne', 'CC'], balance: 0 },
+      { id: 'b29', title: 'Sunbit #Loan', amount: 160, dueDay: 6, tags: ['CapOne', 'Loan'], balance: 0 },
+      { id: 'b30', title: 'PayPal #CC', amount: 48, dueDay: 7, tags: ['CapOne', 'CC'], balance: 0 },
+      { id: 'b31', title: 'Amazon Prime', amount: 15, dueDay: 9, tags: ['CapOne', 'Member'], balance: 0 },
+      { id: 'b32', title: 'Affirm StubHub', amount: 138, dueDay: 9, tags: ['Chase', 'Loan'], balance: 0 },
+      { id: 'b33', title: 'Spotify', amount: 19, dueDay: 9, tags: ['CitiCC', 'Member'], balance: 0 },
+      { id: 'b34', title: 'Citi Business #CC', amount: 80, dueDay: 9, tags: ['CapOne', 'CC'], balance: 0 },
+      { id: 'b35', title: '#Alex Chase #CC', amount: 164, dueDay: 12, tags: ['CapOne', 'CC', 'Alex'], balance: 0 },
+      { id: 'b36', title: 'Spectrum Internet', amount: 75, dueDay: 14, tags: ['CapOneCC', 'Utility'], balance: 0 },
+      { id: 'b37', title: 'Angel Citi #CC', amount: 110, dueDay: 14, tags: ['CapOne', 'CC'], balance: 0 },
+      { id: 'b38', title: 'Whitewater Car Wash', amount: 23, dueDay: 14, tags: ['CitiCC', 'Member'], balance: 0 },
+      { id: 'b39', title: 'Culleoka Water', amount: 72, dueDay: 15, tags: ['CitiCC', 'Utility'], balance: 0 },
+      { id: 'b40', title: 'AAA Life #Insurance', amount: 75, dueDay: 15, tags: ['CitiCC', 'Insurance'], balance: 0 },
+      { id: 'b41', title: 'CareCredit #CC', amount: 198, dueDay: 15, tags: ['CapOne', 'CC'], balance: 0 },
+      { id: 'b42', title: 'CapOne Business #CC', amount: 70, dueDay: 17, tags: ['CapOne', 'CC'], balance: 0 },
+      { id: 'b43', title: 'Chase #CC', amount: 45, dueDay: 17, tags: ['CapOne', 'CC'], balance: 0 }
     ];
 
     function defaultState() {
@@ -301,460 +358,349 @@
         darkMode: false,
         profileName: '',
         profilePin: '',
+        cloudBinId: '',
+        cloudApiKey: '',
+        lastSyncedAt: '',
         paycheckAmount: 2600,
-        paydayStart: '2026-12-18',
-        selectedPeriod: 0,
-        activeTag: 'All',
-        paid: {},
-        overrides: {},
-        spending: {},
-        bills: JSON.parse(JSON.stringify(DEFAULT_BILLS))
+        anchorPayday: '2026-12-31',
+        selectedPeriodIdx: 0,
+        activeTagFilter: 'All',
+        bills: JSON.parse(JSON.stringify(DEFAULT_BILLS)),
+        paidMap: {},       // { `${periodKey}_${billId}`: true }
+        overrides: {},     // { billId: periodIdxOffset }
+        spending: {}       // { periodKey: [{ id, amount, category, note }] }
       };
     }
-
-    let state = loadState();
 
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return defaultState();
         const parsed = JSON.parse(raw);
-        if (!Array.isArray(parsed.bills) || parsed.bills.length === 0) {
-          parsed.bills = JSON.parse(JSON.stringify(DEFAULT_BILLS));
-        } else {
-          // Strip #Manual tag from any previously saved bills
-          parsed.bills = parsed.bills.map(b => ({
-            ...b,
-            tags: (b.tags || []).filter(t => t.toLowerCase() !== '#manual')
-          }));
+        const s = { ...defaultState(), ...parsed };
+        if (!Array.isArray(s.bills) || s.bills.length === 0) {
+          s.bills = JSON.parse(JSON.stringify(DEFAULT_BILLS));
         }
-        return { ...defaultState(), ...parsed };
+        return s;
       } catch {
         return defaultState();
       }
     }
 
+    let state = loadState();
+
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    }
-
-    function applyDarkMode() {
-      const root = document.documentElement;
-      if (state.darkMode) {
-        root.classList.add('dark');
-        document.getElementById('darkModeBtn').textContent = 'Light';
-      } else {
-        root.classList.remove('dark');
-        document.getElementById('darkModeBtn').textContent = 'Dark';
-      }
     }
 
     function fmt(n) {
       return '$' + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 
+    function tagColor(tag) {
+      const t = tag.toLowerCase();
+      if (t === 'citicc') return 'bg-sky-100 text-sky-800 dark:bg-sky-900/50 dark:text-sky-300';
+      if (t === 'capone') return 'bg-rose-100 text-rose-800 dark:bg-rose-900/50 dark:text-rose-300';
+      if (t === 'chase') return 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/50 dark:text-indigo-300';
+      if (t === 'caponecc') return 'bg-fuchsia-100 text-fuchsia-800 dark:bg-fuchsia-900/50 dark:text-fuchsia-300';
+      if (t === 'utility') return 'bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300';
+      if (t === 'insurance') return 'bg-teal-100 text-teal-800 dark:bg-teal-900/50 dark:text-teal-300';
+      if (t === 'loan') return 'bg-purple-100 text-purple-800 dark:bg-purple-900/50 dark:text-purple-300';
+      if (t === 'member') return 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300';
+      if (t === 'cc') return 'bg-orange-100 text-orange-800 dark:bg-orange-900/50 dark:text-orange-300';
+      return 'bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300';
+    }
+
     function getPeriods() {
-      const base = new Date(state.paydayStart + 'T00:00:00');
+      const base = new Date(state.anchorPayday + 'T00:00:00');
       const periods = [];
       for (let i = 0; i < 4; i++) {
         const start = new Date(base);
         start.setDate(base.getDate() + i * 14);
         const end = new Date(start);
         end.setDate(start.getDate() + 13);
-        periods.push({ index: i, start, end });
+        const key = start.toISOString().slice(0, 10);
+        const label = `${start.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} – ${end.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`;
+        periods.push({ idx: i, key, start, end, label });
       }
       return periods;
     }
 
-    function dateLabel(d) {
-      return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-    }
+    function billMatchesPeriod(bill, period) {
+      const override = state.overrides[bill.id];
+      if (override !== undefined) return override === period.idx;
 
-    function getBillsForPeriod(period) {
-      const result = [];
-      const cur = new Date(period.start);
-      while (cur <= period.end) {
-        const day = cur.getDate();
-        const keyDate = cur.toISOString().slice(0, 10);
-        state.bills.forEach(bill => {
-          const override = state.overrides[bill.id];
-          const targetPeriod = override !== undefined ? override : null;
-          if (targetPeriod !== null) {
-            if (targetPeriod === period.index && cur.getTime() === period.start.getTime()) {
-              result.push({ ...bill, occDate: keyDate, occLabel: 'Moved here' });
-            }
-          } else if (Number(bill.dueDay) === day) {
-            result.push({ ...bill, occDate: keyDate, occLabel: dateLabel(cur) });
-          }
-        });
+      const s = period.start;
+      const e = period.end;
+      const cur = new Date(s);
+      while (cur <= e) {
+        if (cur.getDate() === Number(bill.dueDay)) return true;
         cur.setDate(cur.getDate() + 1);
       }
-      return result;
+      return false;
     }
 
-    function tagColor(tag) {
-      const t = tag.toLowerCase();
-      if (t.includes('citicc')) return 'bg-sky-100 text-sky-800 dark:bg-sky-900/50 dark:text-sky-200';
-      if (t.includes('capone')) return 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/50 dark:text-indigo-200';
-      if (t.includes('chase')) return 'bg-blue-100 text-blue-800 dark:bg-blue-900/50 dark:text-blue-200';
-      if (t.includes('loan')) return 'bg-rose-100 text-rose-800 dark:bg-rose-900/50 dark:text-rose-200';
-      if (t.includes('utility')) return 'bg-teal-100 text-teal-800 dark:bg-teal-900/50 dark:text-teal-200';
-      if (t.includes('insurance')) return 'bg-purple-100 text-purple-800 dark:bg-purple-900/50 dark:text-purple-200';
-      if (t.includes('member')) return 'bg-pink-100 text-pink-800 dark:bg-pink-900/50 dark:text-pink-200';
-      return 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300';
+    function applyTheme() {
+      document.documentElement.classList.toggle('dark', Boolean(state.darkMode));
+      document.getElementById('darkModeIcon').textContent = state.darkMode ? '☀️' : '🌙';
     }
 
     function render() {
-      applyDarkMode();
-      document.getElementById('profileSubtitle').textContent = state.profileName
-        ? `Signed in as ${state.profileName}`
-        : 'Biweekly Paycheck & Debt Tracker';
-
-      document.getElementById('paycheckAmount').value = state.paycheckAmount;
-      document.getElementById('paydayStart').value = state.paydayStart;
-
+      applyTheme();
       const periods = getPeriods();
+      const activePeriod = periods[state.selectedPeriodIdx] || periods[0];
+
+      document.getElementById('paycheckAmountInput').value = state.paycheckAmount;
+      document.getElementById('anchorPaydayInput').value = state.anchorPayday;
+
+      // Render Period Switcher
       const periodTabs = document.getElementById('periodTabs');
       periodTabs.innerHTML = periods.map(p => {
-        const active = p.index === state.selectedPeriod;
-        return `<button onclick="selectPeriod(${p.index})" class="px-2 py-2 rounded-xl text-xs font-semibold border transition ${
+        const active = p.idx === activePeriod.idx;
+        return `<button onclick="selectPeriod(${p.idx})" class="p-2.5 rounded-xl border text-left transition ${
           active
-            ? 'bg-emerald-600 text-white border-emerald-600'
-            : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
-        }">${dateLabel(p.start)} – ${dateLabel(p.end)}</button>`;
+            ? 'bg-slate-900 text-white border-slate-900 dark:bg-emerald-600 dark:border-emerald-600 shadow-sm'
+            : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800'
+        }">
+          <div class="text-[10px] font-bold uppercase opacity-75">Paycheck ${p.idx + 1}</div>
+          <div class="text-xs sm:text-sm font-bold truncate">${p.label}</div>
+        </button>`;
       }).join('');
 
-      const activePeriod = periods[state.selectedPeriod];
-      const allDue = getBillsForPeriod(activePeriod);
-      const totalDue = allDue.reduce((s, b) => s + Number(b.amount || 0), 0);
-      const periodKey = `p_${activePeriod.index}`;
-      const periodSpendList = (state.spending && state.spending[periodKey]) || [];
-      const totalSpent = periodSpendList.reduce((s, x) => s + Number(x.amount || 0), 0);
-      const left = Number(state.paycheckAmount || 0) - totalDue - totalSpent;
+      // Bills for active period
+      const periodBills = state.bills.filter(b => billMatchesPeriod(b, activePeriod));
+      const periodBillsTotal = periodBills.reduce((s, b) => s + Number(b.amount || 0), 0);
+
+      // Spending for active period
+      const periodSpendList = state.spending[activePeriod.key] || [];
+      const periodSpendTotal = periodSpendList.reduce((s, x) => s + Number(x.amount || 0), 0);
+
+      const safeToSpend = Number(state.paycheckAmount || 0) - periodBillsTotal - periodSpendTotal;
 
       document.getElementById('summaryIncome').textContent = fmt(state.paycheckAmount);
-      document.getElementById('summaryBills').textContent = fmt(totalDue);
-      document.getElementById('summaryLeft').textContent = fmt(left);
-      document.getElementById('summaryDaily').textContent = `${fmt(left / 14)}/day`;
-      document.getElementById('periodSpendingTotal').textContent = `${fmt(totalSpent)} spent`;
+      document.getElementById('summaryBills').textContent = fmt(periodBillsTotal);
+      document.getElementById('summarySpending').textContent = fmt(periodSpendTotal);
+      document.getElementById('summarySafe').textContent = fmt(safeToSpend);
+      document.getElementById('summaryDaily').textContent = `${fmt(safeToSpend / 14)}/day`;
+      document.getElementById('periodSpendingTotal').textContent = fmt(periodSpendTotal);
 
-      // Tags
-      const tagSet = new Set(['All']);
-      allDue.forEach(b => (b.tags || []).forEach(t => tagSet.add(t)));
-      document.getElementById('tagFilterBar').innerHTML = Array.from(tagSet).map(t => {
-        const active = state.activeTag === t;
-        return `<button onclick="setTag('${t}')" class="px-2.5 py-1 rounded-full text-xs font-medium transition ${
-          active ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900' : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
-        }">${t}</button>`;
+      // Payment source summary bar
+      const sources = ['CitiCC', 'CapOne', 'Chase', 'CapOneCC'];
+      document.getElementById('sourceSummaryBar').innerHTML = sources.map(src => {
+        const sum = periodBills
+          .filter(b => (b.tags || []).some(t => t.toLowerCase() === src.toLowerCase()))
+          .reduce((a, b) => a + Number(b.amount || 0), 0);
+        if (sum === 0) return '';
+        return `<span class="px-2.5 py-1 rounded-full text-xs font-semibold ${tagColor(src)}">#${src}: ${fmt(sum)}</span>`;
       }).join('');
 
-      // Source Breakdown
-      const sources = {};
-      allDue.forEach(b => {
-        (b.tags || []).forEach(t => {
-          if (['#CitiCC', '#CapOne', '#Chase', '#CapOneCC'].includes(t)) {
-            sources[t] = (sources[t] || 0) + Number(b.amount || 0);
-          }
-        });
-      });
-      document.getElementById('sourceBreakdown').innerHTML = Object.entries(sources).length
-        ? Object.entries(sources).map(([k, v]) => `<span><strong>${k}:</strong> ${fmt(v)}</span>`).join('')
-        : '<span class="text-slate-400">No bills in this window</span>';
+      // Tag Filter Bar
+      const allTags = ['All', ...new Set(periodBills.flatMap(b => b.tags || []))];
+      document.getElementById('tagFilterBar').innerHTML = allTags.map(tag => {
+        const active = state.activeTagFilter === tag;
+        return `<button onclick="setTag('${tag}')" class="px-3 py-1 rounded-full text-xs font-semibold border transition ${
+          active
+            ? 'bg-slate-900 text-white border-slate-900 dark:bg-white dark:text-slate-900 dark:border-white'
+            : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300'
+        }">${tag === 'All' ? 'All Bills' : '#' + tag}</button>`;
+      }).join('');
 
-      // Bills List
-      const filtered = state.activeTag === 'All'
-        ? allDue
-        : allDue.filter(b => (b.tags || []).includes(state.activeTag));
+      // Filtered Bills List
+      const visibleBills = state.activeTagFilter === 'All'
+        ? periodBills
+        : periodBills.filter(b => (b.tags || []).includes(state.activeTagFilter));
 
-      const listEl = document.getElementById('billsDueList');
-      if (!filtered.length) {
-        listEl.innerHTML = `<div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 text-center text-sm text-slate-500 dark:text-slate-400">No bills match this paycheck/filter.</div>`;
+      const billsList = document.getElementById('billsList');
+      if (visibleBills.length === 0) {
+        billsList.innerHTML = `<div class="bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700 rounded-2xl p-6 text-center text-sm text-slate-500">No bills in this view.</div>`;
       } else {
-        listEl.innerHTML = filtered.map(b => {
-          const paidKey = `${activePeriod.index}_${b.id}`;
-          const isPaid = !!state.paid[paidKey];
-          return `
-            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-3.5 shadow-sm flex items-center justify-between gap-3 ${isPaid ? 'opacity-60' : ''}">
-              <div class="flex items-start gap-3 min-w-0">
-                <input type="checkbox" ${isPaid ? 'checked' : ''} onchange="togglePaid('${paidKey}')" class="mt-1 h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
-                <div class="min-w-0">
-                  <div class="font-semibold text-sm truncate ${isPaid ? 'line-through' : ''}">${b.name}</div>
-                  <div class="text-xs text-slate-500 dark:text-slate-400 mb-1">Due ${b.occLabel}</div>
-                  <div class="flex flex-wrap gap-1">
-                    ${(b.tags || []).map(t => `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${tagColor(t)}">${t}</span>`).join('')}
-                  </div>
-                </div>
-              </div>
-              <div class="flex flex-col items-end gap-1 shrink-0">
-                <input type="number" step="0.01" value="${b.amount}" onchange="updateAmount('${b.id}', this.value)" class="w-24 text-right font-bold text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2 py-1" />
-                <div class="flex items-center gap-1.5 text-[11px] text-slate-500">
-                  <button onclick="openEditBill('${b.id}')" class="hover:text-emerald-600">Edit</button>
-                  <button onclick="moveBill('${b.id}', -1)" class="hover:text-emerald-600">&larr;</button>
-                  <button onclick="moveBill('${b.id}', 1)" class="hover:text-emerald-600">&rarr;</button>
+        billsList.innerHTML = visibleBills.map(b => {
+          const paidKey = `${activePeriod.key}_${b.id}`;
+          const isPaid = Boolean(state.paidMap[paidKey]);
+          const tagsHtml = (b.tags || []).map(t => `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${tagColor(t)}">#${t}</span>`).join(' ');
+          return `<div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3.5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${isPaid ? 'opacity-60' : ''}">
+            <div class="flex items-start gap-3">
+              <button onclick="togglePaid('${activePeriod.key}', '${b.id}')" class="mt-0.5 w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0 transition ${
+                isPaid ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-slate-300 dark:border-slate-600'
+              }">${isPaid ? '✓' : ''}</button>
+              <div>
+                <div class="font-bold text-sm ${isPaid ? 'line-through' : ''}">${b.title}</div>
+                <div class="flex flex-wrap items-center gap-1.5 mt-1">
+                  <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Due day ${b.dueDay}</span>
+                  ${tagsHtml}
                 </div>
               </div>
             </div>
-          `;
+            <div class="flex items-center justify-between sm:justify-end gap-2 pl-9 sm:pl-0">
+              <div class="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 rounded-xl px-2 py-1">
+                <span class="text-xs font-bold text-slate-400">$</span>
+                <input type="number" step="0.01" value="${b.amount}" onchange="updateAmount('${b.id}', this.value)" class="w-20 bg-transparent text-sm font-extrabold text-right focus:outline-none" />
+              </div>
+              <button onclick="moveBill('${b.id}', -1)" title="Move to previous paycheck" class="px-2 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">←</button>
+              <button onclick="moveBill('${b.id}', 1)" title="Move to next paycheck" class="px-2 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">→</button>
+              <button onclick="openEditBill('${b.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold hover:bg-slate-200 dark:hover:bg-slate-700">Edit</button>
+            </div>
+          </div>`;
         }).join('');
       }
 
-      // Period Spending List
-      const spendListEl = document.getElementById('periodSpendingList');
-      if (!periodSpendList.length) {
-        spendListEl.innerHTML = `<div class="text-xs text-slate-400 text-center py-2">No spending logged for this paycheck yet.</div>`;
+      // Active Period Spending List
+      const spendingListEl = document.getElementById('spendingList');
+      if (periodSpendList.length === 0) {
+        spendingListEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-2">No spending logged for this paycheck yet.</p>`;
       } else {
-        spendListEl.innerHTML = periodSpendList.map(item => `
-          <div class="flex items-center justify-between gap-2 rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 px-3 py-2 text-sm">
-            <div class="min-w-0">
-              <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200 mr-1.5">${item.category}</span>
-              <span class="text-xs text-slate-600 dark:text-slate-300 truncate">${item.note || 'Expense'}</span>
+        spendingListEl.innerHTML = periodSpendList.map(item => `
+          <div class="flex items-center justify-between bg-slate-50 dark:bg-slate-800/60 rounded-xl px-3 py-2">
+            <div>
+              <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300">${item.category}</span>
+              <span class="text-xs text-slate-600 dark:text-slate-300 ml-1.5">${item.note || ''}</span>
             </div>
-            <div class="flex items-center gap-2 shrink-0">
-              <span class="font-bold text-rose-600 dark:text-rose-400">-${fmt(item.amount)}</span>
-              <button onclick="deleteSpending('${periodKey}', '${item.id}')" class="text-slate-400 hover:text-rose-500 text-sm leading-none" title="Remove">&times;</button>
+            <div class="flex items-center gap-2">
+              <span class="text-sm font-bold">${fmt(item.amount)}</span>
+              <button onclick="deleteSpending('${activePeriod.key}', '${item.id}')" class="text-xs text-rose-500 hover:text-rose-700 font-bold">✕</button>
             </div>
           </div>
         `).join('');
       }
 
-      renderCategories();
+      renderCategoriesAndDebt();
       renderSpendingSummaries(periods);
     }
 
-    function renderCategories() {
+    function renderCategoriesAndDebt() {
       const totalMonthly = state.bills.reduce((s, b) => s + Number(b.amount || 0), 0);
       const totalDebt = state.bills.reduce((s, b) => s + Number(b.balance || 0), 0);
-      document.getElementById('totalMonthlyBills').textContent = fmt(totalMonthly);
-      document.getElementById('totalDebtOwed').textContent = fmt(totalDebt);
+      document.getElementById('totalDebtDisplay').textContent = fmt(totalDebt);
+      document.getElementById('totalMonthlyDisplay').textContent = fmt(totalMonthly);
+
+      const sources = ['CitiCC', 'CapOne', 'Chase', 'CapOneCC'];
+      document.getElementById('paymentSourcesGrid').innerHTML = sources.map(src => {
+        const list = state.bills.filter(b => (b.tags || []).some(t => t.toLowerCase() === src.toLowerCase()));
+        const sum = list.reduce((a, b) => a + Number(b.amount || 0), 0);
+        return `<div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3.5 shadow-sm">
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${tagColor(src)}">#${src}</span>
+          <p class="text-lg font-extrabold mt-2">${fmt(sum)}</p>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">${list.length} bill${list.length === 1 ? '' : 's'}/mo</p>
+        </div>`;
+      }).join('');
 
       const catDefs = [
-        { label: 'Credit Cards', match: b => (b.tags || []).includes('#CC') },
-        { label: 'Loans', match: b => (b.tags || []).includes('#Loan') },
-        { label: 'Utilities', match: b => (b.tags || []).includes('#Utility') },
-        { label: 'Insurance', match: b => (b.tags || []).includes('#Insurance') },
-        { label: 'Memberships', match: b => (b.tags || []).includes('#Member') }
+        { name: 'Credit Cards', tag: 'CC' },
+        { name: 'Loans', tag: 'Loan' },
+        { name: 'Utilities', tag: 'Utility' },
+        { name: 'Insurance', tag: 'Insurance' },
+        { name: 'Memberships', tag: 'Member' }
       ];
-
-      document.getElementById('categorySummaryList').innerHTML = catDefs.map(c => {
-        const items = state.bills.filter(c.match);
-        const monthly = items.reduce((s, b) => s + Number(b.amount || 0), 0);
-        const debt = items.reduce((s, b) => s + Number(b.balance || 0), 0);
-        return `
-          <div class="rounded-xl border border-slate-200 dark:border-slate-800 p-3 bg-slate-50 dark:bg-slate-800/50">
-            <div class="text-xs font-semibold text-slate-500 dark:text-slate-400">${c.label} (${items.length})</div>
-            <div class="text-lg font-bold mt-0.5">${fmt(monthly)}/mo</div>
-            ${debt > 0 ? `<div class="text-xs text-rose-600 dark:text-rose-400">Balance: ${fmt(debt)}</div>` : ''}
+      document.getElementById('categoriesGrid').innerHTML = catDefs.map(c => {
+        const list = state.bills.filter(b => (b.tags || []).some(t => t.toLowerCase() === c.tag.toLowerCase()));
+        const monthly = list.reduce((a, b) => a + Number(b.amount || 0), 0);
+        const bal = list.reduce((a, b) => a + Number(b.balance || 0), 0);
+        return `<div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm flex items-center justify-between">
+          <div>
+            <div class="font-bold text-sm">${c.name}</div>
+            <div class="text-xs text-slate-500 dark:text-slate-400">${list.length} bills · Bal: ${fmt(bal)}</div>
           </div>
-        `;
+          <div class="text-right font-extrabold text-base">${fmt(monthly)}/mo</div>
+        </div>`;
       }).join('');
 
-      const paySources = ['#CitiCC', '#CapOne', '#Chase', '#CapOneCC'];
-      document.getElementById('paymentSourceSummaryList').innerHTML = paySources.map(src => {
-        const sum = state.bills
-          .filter(b => (b.tags || []).includes(src))
-          .reduce((s, b) => s + Number(b.amount || 0), 0);
-        return `
-          <div class="rounded-xl border border-slate-200 dark:border-slate-800 p-3 bg-slate-50 dark:bg-slate-800/50">
-            <div class="text-xs font-semibold text-slate-500 dark:text-slate-400">${src}</div>
-            <div class="text-base font-bold mt-0.5">${fmt(sum)}</div>
-          </div>
-        `;
-      }).join('');
-
-      const debtBills = state.bills.filter(b => (b.tags || []).some(t => ['#CC', '#Loan'].includes(t)));
+      const debtBills = state.bills.filter(b => (b.tags || []).some(t => ['cc', 'loan'].includes(t.toLowerCase())));
       document.getElementById('debtTrackerList').innerHTML = debtBills.map(b => `
-        <div class="flex items-center justify-between gap-2 rounded-xl border border-slate-200 dark:border-slate-800 px-3 py-2 bg-slate-50 dark:bg-slate-800/40">
-          <div class="min-w-0">
-            <div class="text-sm font-semibold truncate">${b.name}</div>
-            <div class="text-[11px] text-slate-500 dark:text-slate-400">${fmt(b.amount)}/mo</div>
+        <div class="py-2.5 flex items-center justify-between gap-2">
+          <div>
+            <div class="text-sm font-semibold">${b.title}</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400">Payment: ${fmt(b.amount)}/mo</div>
           </div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <span class="text-xs text-slate-400">$</span>
-            <input type="number" step="0.01" value="${b.balance || 0}" onchange="updateBalance('${b.id}', this.value)" class="w-28 text-right text-sm font-semibold rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1" />
+          <div class="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 rounded-xl px-2.5 py-1.5">
+            <span class="text-xs font-bold text-slate-400">$</span>
+            <input type="number" step="0.01" value="${b.balance || 0}" onchange="updateBalance('${b.id}', this.value)" class="w-24 bg-transparent text-sm font-bold text-right focus:outline-none" />
           </div>
         </div>
       `).join('');
     }
 
     function renderSpendingSummaries(periods) {
-      const cats = ['Gas', 'Groceries', 'Shopping', 'Food', 'Misc'];
-      const totals = { Gas: 0, Groceries: 0, Shopping: 0, Food: 0, Misc: 0 };
+      const catTotals = { Gas: 0, Groceries: 0, Shopping: 0, Food: 0, Misc: 0 };
       let grandTotal = 0;
 
-      Object.values(state.spending || {}).forEach(list => {
+      Object.values(state.spending).forEach(list => {
         (list || []).forEach(item => {
           const amt = Number(item.amount || 0);
-          const cat = cats.includes(item.category) ? item.category : 'Misc';
-          totals[cat] += amt;
           grandTotal += amt;
+          catTotals[item.category] = (catTotals[item.category] || 0) + amt;
         });
       });
 
-      document.getElementById('totalAllSpending').textContent = fmt(grandTotal);
-      let topCat = '—';
-      let topAmt = 0;
-      Object.entries(totals).forEach(([c, v]) => {
-        if (v > topAmt) { topAmt = v; topCat = `${c} (${fmt(v)})`; }
-      });
-      document.getElementById('topSpendCategory').textContent = topCat;
+      document.getElementById('allTimeSpendingTotal').textContent = fmt(grandTotal);
+      const top = Object.entries(catTotals).sort((a, b) => b[1] - a[1])[0];
+      document.getElementById('topSpendingCategory').textContent = top && top[1] > 0 ? `${top[0]} (${fmt(top[1])})` : '—';
 
-      document.getElementById('spendingCategoryBreakdown').innerHTML = cats.map(c => {
-        const val = totals[c];
+      document.getElementById('spendingCategoryBars').innerHTML = Object.entries(catTotals).map(([cat, val]) => {
         const pct = grandTotal > 0 ? Math.round((val / grandTotal) * 100) : 0;
-        return `
-          <div>
-            <div class="flex justify-between text-xs font-semibold mb-1">
-              <span>${c}</span>
-              <span>${fmt(val)} (${pct}%)</span>
-            </div>
-            <div class="w-full h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-              <div class="h-full rounded-full bg-emerald-500 transition-all" style="width: ${pct}%"></div>
-            </div>
+        return `<div>
+          <div class="flex justify-between text-xs font-semibold mb-1">
+            <span>${cat}</span>
+            <span>${fmt(val)} (${pct}%)</span>
           </div>
-        `;
+          <div class="h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+            <div class="h-full bg-amber-500 rounded-full" style="width: ${pct}%"></div>
+          </div>
+        </div>`;
       }).join('');
 
-      document.getElementById('spendingByPeriodList').innerHTML = periods.map(p => {
-        const key = `p_${p.index}`;
-        const list = (state.spending && state.spending[key]) || [];
-        const sum = list.reduce((s, x) => s + Number(x.amount || 0), 0);
-        return `
-          <div class="flex items-center justify-between rounded-xl border border-slate-200 dark:border-slate-800 px-3 py-2.5 bg-slate-50 dark:bg-slate-800/40">
-            <div>
-              <div class="text-sm font-semibold">${dateLabel(p.start)} – ${dateLabel(p.end)}</div>
-              <div class="text-[11px] text-slate-500 dark:text-slate-400">${list.length} item${list.length === 1 ? '' : 's'}</div>
-            </div>
-            <div class="text-sm font-bold text-rose-600 dark:text-rose-400">${fmt(sum)}</div>
+      document.getElementById('spendingPeriodHistory').innerHTML = periods.map(p => {
+        const list = state.spending[p.key] || [];
+        const sum = list.reduce((a, x) => a + Number(x.amount || 0), 0);
+        return `<div class="flex items-center justify-between bg-slate-50 dark:bg-slate-800/60 rounded-xl px-3.5 py-2.5">
+          <div>
+            <div class="text-sm font-bold">${p.label}</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400">${list.length} transaction${list.length === 1 ? '' : 's'}</div>
           </div>
-        `;
+          <div class="text-sm font-extrabold text-amber-600 dark:text-amber-400">${fmt(sum)}</div>
+        </div>`;
       }).join('');
     }
 
-    // Actions
-    window.selectPeriod = i => {
-      state.selectedPeriod = i;
-      saveState();
-      render();
+    // Global Action Handlers
+    window.selectPeriod = (idx) => { state.selectedPeriodIdx = idx; saveState(); render(); };
+    window.setTag = (tag) => { state.activeTagFilter = tag; render(); };
+    window.togglePaid = (periodKey, billId) => {
+      const k = `${periodKey}_${billId}`;
+      state.paidMap[k] = !state.paidMap[k];
+      saveState(); render();
     };
-    window.setTag = t => {
-      state.activeTag = t;
-      saveState();
-      render();
+    window.updateAmount = (billId, val) => {
+      const b = state.bills.find(x => x.id === billId);
+      if (b) { b.amount = Math.max(0, Number(val) || 0); saveState(); render(); }
     };
-    window.togglePaid = key => {
-      state.paid[key] = !state.paid[key];
-      saveState();
-      render();
+    window.updateBalance = (billId, val) => {
+      const b = state.bills.find(x => x.id === billId);
+      if (b) { b.balance = Math.max(0, Number(val) || 0); saveState(); render(); }
     };
-    window.updateAmount = (id, val) => {
-      const b = state.bills.find(x => x.id === id);
-      if (b) {
-        b.amount = parseFloat(val) || 0;
-        saveState();
-        render();
-      }
+    window.moveBill = (billId, delta) => {
+      const cur = state.overrides[billId] !== undefined ? state.overrides[billId] : state.selectedPeriodIdx;
+      state.overrides[billId] = Math.max(0, Math.min(3, cur + delta));
+      saveState(); render();
     };
-    window.updateBalance = (id, val) => {
-      const b = state.bills.find(x => x.id === id);
-      if (b) {
-        b.balance = parseFloat(val) || 0;
-        saveState();
-        render();
-      }
+    window.deleteSpending = (periodKey, itemId) => {
+      state.spending[periodKey] = (state.spending[periodKey] || []).filter(x => x.id !== itemId);
+      saveState(); render();
     };
-    window.moveBill = (id, delta) => {
-      const cur = state.overrides[id] !== undefined ? state.overrides[id] : state.selectedPeriod;
-      const next = Math.max(0, Math.min(3, cur + delta));
-      state.overrides[id] = next;
-      saveState();
-      render();
-    };
-    window.deleteBill = id => {
-      state.bills = state.bills.filter(x => x.id !== id);
-      delete state.overrides[id];
-      Object.keys(state.paid).forEach(k => {
-        if (k.endsWith('_' + id)) delete state.paid[k];
-      });
-      saveState();
-      render();
-    };
-    window.deleteSpending = (periodKey, id) => {
-      if (!state.spending || !state.spending[periodKey]) return;
-      state.spending[periodKey] = state.spending[periodKey].filter(x => x.id !== id);
-      saveState();
-      render();
-    };
-    window.openEditBill = id => {
-      const b = state.bills.find(x => x.id === id);
+
+    // Modal Handlers
+    window.openEditBill = (billId) => {
+      const b = state.bills.find(x => x.id === billId);
       if (!b) return;
       document.getElementById('billModalTitle').textContent = 'Edit Bill';
       document.getElementById('billId').value = b.id;
-      document.getElementById('billName').value = b.name;
+      document.getElementById('billTitle').value = b.title;
       document.getElementById('billAmount').value = b.amount;
       document.getElementById('billDueDay').value = b.dueDay;
       document.getElementById('billTags').value = (b.tags || []).join(', ');
-      document.getElementById('billBalance').value = b.balance || 0;
+      document.getElementById('billBalance').value = b.balance || '';
       document.getElementById('deleteBillBtn').classList.remove('hidden');
       document.getElementById('billModal').classList.remove('hidden');
     };
-
-    // Paycheck inputs
-    document.getElementById('paycheckAmount').addEventListener('change', e => {
-      state.paycheckAmount = parseFloat(e.target.value) || 0;
-      saveState();
-      render();
-    });
-    document.getElementById('paydayStart').addEventListener('change', e => {
-      if (e.target.value) {
-        state.paydayStart = e.target.value;
-        saveState();
-        render();
-      }
-    });
-
-    // Dark Mode
-    document.getElementById('darkModeBtn').addEventListener('click', () => {
-      state.darkMode = !state.darkMode;
-      saveState();
-      applyDarkMode();
-    });
-
-    // View Tabs
-    const tabBtns = {
-      paycheck: document.getElementById('tabPaycheck'),
-      categories: document.getElementById('tabCategories'),
-      spending: document.getElementById('tabSpending')
-    };
-    const views = {
-      paycheck: document.getElementById('paycheckView'),
-      categories: document.getElementById('categoriesView'),
-      spending: document.getElementById('spendingView')
-    };
-    function switchTab(active) {
-      Object.keys(views).forEach(k => {
-        if (k === active) {
-          views[k].classList.remove('hidden');
-          tabBtns[k].classList.add('bg-white', 'dark:bg-slate-800', 'shadow-sm', 'text-slate-900', 'dark:text-white');
-          tabBtns[k].classList.remove('text-slate-600', 'dark:text-slate-400');
-        } else {
-          views[k].classList.add('hidden');
-          tabBtns[k].classList.remove('bg-white', 'dark:bg-slate-800', 'shadow-sm', 'text-slate-900', 'dark:text-white');
-          tabBtns[k].classList.add('text-slate-600', 'dark:text-slate-400');
-        }
-      });
-    }
-    tabBtns.paycheck.addEventListener('click', () => switchTab('paycheck'));
-    tabBtns.categories.addEventListener('click', () => switchTab('categories'));
-    tabBtns.spending.addEventListener('click', () => switchTab('spending'));
-
-    // Bill Modal Buttons
-    document.getElementById('deleteBillBtn').addEventListener('click', () => {
-      const id = document.getElementById('billId').value;
-      if (id) {
-        window.deleteBill(id);
-      }
-      document.getElementById('billModal').classList.add('hidden');
-    });
 
     document.getElementById('addBillBtn').addEventListener('click', () => {
       document.getElementById('billModalTitle').textContent = 'Add Bill';
@@ -768,63 +714,144 @@
       document.getElementById('billModal').classList.add('hidden');
     });
 
-    document.getElementById('billForm').addEventListener('submit', e => {
-      e.preventDefault();
+    document.getElementById('deleteBillBtn').addEventListener('click', () => {
       const id = document.getElementById('billId').value;
-      const name = document.getElementById('billName').value.trim();
-      const amount = parseFloat(document.getElementById('billAmount').value) || 0;
-      const dueDay = parseInt(document.getElementById('billDueDay').value, 10) || 1;
-      const tagsRaw = document.getElementById('billTags').value;
-      const tags = tagsRaw
-        .split(',')
-        .map(t => t.trim())
-        .filter(Boolean)
-        .map(t => (t.startsWith('#') ? t : '#' + t));
-      const balance = parseFloat(document.getElementById('billBalance').value) || 0;
-
-      if (id) {
-        const existing = state.bills.find(x => x.id === id);
-        if (existing) {
-          existing.name = name;
-          existing.amount = amount;
-          existing.dueDay = dueDay;
-          existing.tags = tags;
-          existing.balance = balance;
-        }
-      } else {
-        state.bills.push({
-          id: 'b_' + Date.now(),
-          name,
-          amount,
-          dueDay,
-          tags,
-          balance
-        });
-      }
+      if (!id) return;
+      state.bills = state.bills.filter(b => b.id !== id);
+      delete state.overrides[id];
+      Object.keys(state.paidMap).forEach(k => { if (k.endsWith('_' + id)) delete state.paidMap[k]; });
       saveState();
-      render();
       document.getElementById('billModal').classList.add('hidden');
-    });
-
-    document.getElementById('spendingForm').addEventListener('submit', e => {
-      e.preventDefault();
-      const amount = parseFloat(document.getElementById('spendAmount').value);
-      if (!amount || amount <= 0) return;
-      const category = document.getElementById('spendCategory').value;
-      const note = document.getElementById('spendNote').value.trim();
-      const periodKey = `p_${state.selectedPeriod}`;
-      if (!state.spending) state.spending = {};
-      if (!state.spending[periodKey]) state.spending[periodKey] = [];
-      state.spending[periodKey].unshift({ id: 'sp_' + Date.now(), amount, category, note });
-      document.getElementById('spendingForm').reset();
-      saveState();
       render();
     });
 
-    // Profile / Sync
+    document.getElementById('billForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = document.getElementById('billId').value || 'b_' + Date.now();
+      const tags = document.getElementById('billTags').value.split(',').map(s => s.trim().replace(/^#/, '')).filter(Boolean);
+      const entry = {
+        id,
+        title: document.getElementById('billTitle').value.trim(),
+        amount: Number(document.getElementById('billAmount').value) || 0,
+        dueDay: Math.max(1, Math.min(31, Number(document.getElementById('billDueDay').value) || 1)),
+        tags,
+        balance: Number(document.getElementById('billBalance').value) || 0
+      };
+      const idx = state.bills.findIndex(b => b.id === id);
+      if (idx >= 0) state.bills[idx] = entry;
+      else state.bills.push(entry);
+      saveState();
+      document.getElementById('billModal').classList.add('hidden');
+      render();
+    });
+
+    // Spending Form
+    document.getElementById('spendingForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const periods = getPeriods();
+      const key = (periods[state.selectedPeriodIdx] || periods[0]).key;
+      const amt = Number(document.getElementById('spendAmount').value);
+      if (!amt || amt <= 0) return;
+      if (!state.spending[key]) state.spending[key] = [];
+      state.spending[key].push({
+        id: 'sp_' + Date.now(),
+        amount: amt,
+        category: document.getElementById('spendCategory').value,
+        note: document.getElementById('spendNote').value.trim()
+      });
+      document.getElementById('spendingForm').reset();
+      saveState(); render();
+    });
+
+    // Tabs
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.tab;
+        document.querySelectorAll('.tab-btn').forEach(b => {
+          b.className = b === btn
+            ? 'tab-btn flex-1 min-w-[110px] py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold transition bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm'
+            : 'tab-btn flex-1 min-w-[110px] py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
+        });
+        ['budget', 'categories', 'spending'].forEach(t => {
+          document.getElementById('tab-' + t).classList.toggle('hidden', t !== target);
+        });
+      });
+    });
+
+    // Paycheck settings
+    document.getElementById('paycheckAmountInput').addEventListener('change', (e) => {
+      state.paycheckAmount = Math.max(0, Number(e.target.value) || 0);
+      saveState(); render();
+    });
+    document.getElementById('anchorPaydayInput').addEventListener('change', (e) => {
+      if (e.target.value) { state.anchorPayday = e.target.value; saveState(); render(); }
+    });
+
+    // Dark Mode
+    document.getElementById('darkModeBtn').addEventListener('click', () => {
+      state.darkMode = !state.darkMode;
+      saveState(); applyTheme();
+    });
+
+    // Cloud Sync (JSONBin)
+    function updateCloudStatus(msg) {
+      const el = document.getElementById('cloudSyncStatus');
+      if (el) el.textContent = msg || (state.lastSyncedAt ? `Synced ${state.lastSyncedAt}` : 'Not linked');
+    }
+
+    async function pushToCloud() {
+      if (!state.cloudBinId || !state.cloudApiKey) {
+        updateCloudStatus('Add Bin ID & Key');
+        return;
+      }
+      updateCloudStatus('Pushing...');
+      try {
+        const payload = { ...state, cloudApiKey: '' };
+        const res = await fetch(`https://api.jsonbin.io/v3/b/${encodeURIComponent(state.cloudBinId)}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json', 'X-Master-Key': state.cloudApiKey },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error('Push failed');
+        state.lastSyncedAt = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        saveState();
+        updateCloudStatus(`Synced ${state.lastSyncedAt}`);
+      } catch {
+        updateCloudStatus('Push error');
+      }
+    }
+
+    async function pullFromCloud(silent = false) {
+      if (!state.cloudBinId || !state.cloudApiKey) {
+        if (!silent) updateCloudStatus('Add Bin ID & Key');
+        return;
+      }
+      if (!silent) updateCloudStatus('Pulling...');
+      try {
+        const res = await fetch(`https://api.jsonbin.io/v3/b/${encodeURIComponent(state.cloudBinId)}/latest`, {
+          headers: { 'X-Master-Key': state.cloudApiKey }
+        });
+        if (!res.ok) throw new Error('Pull failed');
+        const json = await res.json();
+        const remote = json.record || {};
+        const keepKeys = { cloudBinId: state.cloudBinId, cloudApiKey: state.cloudApiKey };
+        state = { ...defaultState(), ...remote, ...keepKeys };
+        state.lastSyncedAt = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        saveState();
+        render();
+        updateCloudStatus(`Synced ${state.lastSyncedAt}`);
+      } catch {
+        if (!silent) updateCloudStatus('Pull error');
+      }
+    }
+
+    // Profile Modal Handlers
     document.getElementById('profileBtn').addEventListener('click', () => {
       document.getElementById('profileName').value = state.profileName || '';
       document.getElementById('profilePin').value = state.profilePin || '';
+      document.getElementById('cloudBinId').value = state.cloudBinId || '';
+      document.getElementById('cloudApiKey').value = state.cloudApiKey || '';
+      updateCloudStatus();
       document.getElementById('profileModal').classList.remove('hidden');
     });
     document.getElementById('closeProfileBtn').addEventListener('click', () => {
@@ -835,8 +862,16 @@
       state.profilePin = document.getElementById('profilePin').value.trim();
       saveState();
       document.getElementById('profileModal').classList.add('hidden');
-      render();
     });
+    document.getElementById('saveCloudConfigBtn').addEventListener('click', () => {
+      state.cloudBinId = document.getElementById('cloudBinId').value.trim();
+      state.cloudApiKey = document.getElementById('cloudApiKey').value.trim();
+      saveState();
+      updateCloudStatus(state.cloudBinId && state.cloudApiKey ? 'Keys saved' : 'Not linked');
+    });
+    document.getElementById('pushCloudBtn').addEventListener('click', pushToCloud);
+    document.getElementById('pullCloudBtn').addEventListener('click', () => pullFromCloud(false));
+
     document.getElementById('exportBtn').addEventListener('click', () => {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
@@ -844,31 +879,31 @@
       a.download = 'payflow-backup.json';
       a.click();
     });
-    document.getElementById('importInput').addEventListener('change', e => {
+    document.getElementById('importInput').addEventListener('change', (e) => {
       const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = ev => {
+      reader.onload = () => {
         try {
-          state = { ...defaultState(), ...JSON.parse(ev.target.result) };
-          saveState();
-          render();
+          state = { ...defaultState(), ...JSON.parse(reader.result) };
+          saveState(); render();
           document.getElementById('profileModal').classList.add('hidden');
-        } catch {
-          alert('Invalid backup file.');
-        }
+        } catch {}
       };
       reader.readAsText(file);
     });
     document.getElementById('resetDefaultsBtn').addEventListener('click', () => {
       state.bills = JSON.parse(JSON.stringify(DEFAULT_BILLS));
       state.overrides = {};
-      saveState();
-      render();
+      saveState(); render();
       document.getElementById('profileModal').classList.add('hidden');
     });
 
+    // Initial Render & Auto-Pull if Cloud Sync is linked
     render();
+    if (state.cloudBinId && state.cloudApiKey) {
+      pullFromCloud(true);
+    }
   </script>
 </body>
 </html>
