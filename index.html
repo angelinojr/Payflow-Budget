@@ -71,11 +71,11 @@
       <button data-tab="budget" class="tab-btn flex-1 min-w-[110px] py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold transition bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm">
         Paycheck Budget
       </button>
-      <button data-tab="categories" class="tab-btn flex-1 min-w-[120px] py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
-        Categories &amp; Debt
-      </button>
       <button data-tab="spending" class="tab-btn flex-1 min-w-[130px] py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
         Spending Summaries
+      </button>
+      <button data-tab="categories" class="tab-btn flex-1 min-w-[120px] py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+        Categories &amp; Debt
       </button>
     </nav>
 
@@ -84,19 +84,19 @@
       <!-- Paycheck Settings Bar -->
       <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
+          <div class="min-w-0">
             <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Biweekly Paycheck Amount ($)</label>
-            <input id="paycheckAmountInput" type="number" step="0.01" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <input id="paycheckAmountInput" type="number" step="0.01" class="w-full h-[42px] rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
-          <div>
+          <div class="min-w-0">
             <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Next / Anchor Payday</label>
-            <input id="anchorPaydayInput" type="date" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <input id="anchorPaydayInput" type="date" class="w-full min-w-0 h-[42px] rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm font-semibold appearance-none focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
         </div>
       </div>
 
       <!-- Paycheck Period Switcher -->
-      <div id="periodTabs" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+      <div id="periodTabs" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
 
       <!-- Summary Cards -->
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -132,32 +132,6 @@
           <span class="text-[11px] text-slate-500 dark:text-slate-400">Tap any $ amount to adjust</span>
         </div>
         <div id="billsList" class="space-y-2.5"></div>
-      </div>
-
-      <!-- Spending Tracker for Active Paycheck -->
-      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm space-y-3">
-        <div class="flex items-center justify-between">
-          <div>
-            <h2 class="text-sm font-bold">Spending</h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Deducted from Safe to Spend for this paycheck</p>
-          </div>
-          <span id="periodSpendingTotal" class="text-sm font-extrabold text-amber-600 dark:text-amber-400">$0.00</span>
-        </div>
-
-        <form id="spendingForm" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-          <input id="spendAmount" type="number" step="0.01" min="0.01" required placeholder="$ Amount" class="sm:col-span-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" />
-          <select id="spendCategory" class="sm:col-span-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm">
-            <option value="Gas">Gas</option>
-            <option value="Groceries">Groceries</option>
-            <option value="Shopping">Shopping</option>
-            <option value="Food">Food</option>
-            <option value="Misc">Misc</option>
-          </select>
-          <input id="spendNote" type="text" placeholder="Note (optional)" class="sm:col-span-4 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" />
-          <button type="submit" class="sm:col-span-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold py-2 px-3 transition">Add</button>
-        </form>
-
-        <div id="spendingList" class="space-y-2 pt-1"></div>
       </div>
     </section>
 
@@ -195,6 +169,40 @@
 
     <!-- ==================== TAB 3: SPENDING SUMMARIES ==================== -->
     <section id="tab-spending" class="hidden space-y-5">
+      <!-- Spending Tracker for Active Paycheck (Moved to Top) -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-sm font-bold">Add / Log Spending</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">For active paycheck · deducted from Safe to Spend</p>
+          </div>
+          <span id="periodSpendingTotal" class="text-sm font-extrabold text-amber-600 dark:text-amber-400">$0.00</span>
+        </div>
+
+        <form id="spendingForm" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+          <input id="spendEditId" type="hidden" />
+          <input id="spendAmount" type="number" step="0.01" min="0.01" required placeholder="$ Amount" class="sm:col-span-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" />
+          <select id="spendCategory" class="sm:col-span-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm">
+            <option value="Gas">Gas</option>
+            <option value="Groceries">Groceries</option>
+            <option value="Shopping">Shopping</option>
+            <option value="Food">Food</option>
+            <option value="Misc">Misc</option>
+          </select>
+          <input id="spendNote" type="text" placeholder="Note (optional)" class="sm:col-span-4 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" />
+          <button id="spendSubmitBtn" type="submit" class="sm:col-span-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold py-2 px-3 transition">Add</button>
+        </form>
+
+        <!-- Roll-up collapsible list sorted newest to oldest -->
+        <details id="spendingRollupDetails" class="group rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 px-3 py-2">
+          <summary class="flex items-center justify-between cursor-pointer list-none text-xs font-bold text-slate-700 dark:text-slate-200">
+            <span id="spendingRollupLabel">0 expenses logged for this paycheck</span>
+            <span class="text-slate-400 group-open:rotate-180 transition-transform">▾</span>
+          </summary>
+          <div id="spendingList" class="space-y-2 pt-2.5"></div>
+        </details>
+      </div>
+
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
           <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">All-Time Tracked Spending</p>
@@ -246,16 +254,36 @@
           <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Total Balance Owed ($) — optional</label>
           <input id="billBalance" type="number" step="0.01" placeholder="For credit cards or loans" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" />
         </div>
+        <!-- Move bill between paychecks -->
+        <div id="modalMoveRow" class="hidden flex items-center justify-between bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2">
+          <span class="text-xs font-semibold text-slate-600 dark:text-slate-300">Move Paycheck Period</span>
+          <div class="flex gap-1.5">
+            <button id="modalMovePrevBtn" type="button" class="px-3 py-1 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-xs font-bold hover:bg-slate-100 dark:hover:bg-slate-800">← Prev</button>
+            <button id="modalMoveNextBtn" type="button" class="px-3 py-1 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-xs font-bold hover:bg-slate-100 dark:hover:bg-slate-800">Next →</button>
+          </div>
+        </div>
         <div class="flex items-center justify-between pt-2 gap-2">
-          <button id="deleteBillBtn" type="button" class="hidden px-3 py-2 rounded-xl bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-400 text-xs font-semibold hover:bg-rose-200 dark:hover:bg-rose-900/60">
-            Delete Bill
-          </button>
-          <div class="flex gap-2 ml-auto">
+          <button id="deleteBillBtn" type="button" class="hidden px-3.5 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 text-xs font-bold hover:bg-rose-100 dark:hover:bg-rose-900/50">Delete</button>
+          <div class="flex items-center gap-2 ml-auto">
             <button id="cancelBillBtn" type="button" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">Cancel</button>
             <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Save Bill</button>
           </div>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- ==================== CATEGORY SNAPSHOT MODAL ==================== -->
+  <div id="categorySnapshotModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-md p-5 shadow-xl space-y-3 max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 id="snapshotTitle" class="text-lg font-extrabold">Category</h3>
+          <p id="snapshotSubtitle" class="text-xs text-slate-500 dark:text-slate-400">0 bills · $0.00/mo</p>
+        </div>
+        <button id="closeSnapshotBtn" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xl font-bold px-2">&times;</button>
+      </div>
+      <div id="snapshotBillsList" class="divide-y divide-slate-100 dark:divide-slate-800"></div>
     </div>
   </div>
 
@@ -364,11 +392,11 @@
         paycheckAmount: 2600,
         anchorPayday: '2026-12-31',
         selectedPeriodIdx: 0,
-        activeTagFilter: 'All',
+        activeStatusFilter: 'Unpaid',
         bills: JSON.parse(JSON.stringify(DEFAULT_BILLS)),
         paidMap: {},       // { `${periodKey}_${billId}`: true }
         overrides: {},     // { billId: periodIdxOffset }
-        spending: {}       // { periodKey: [{ id, amount, category, note }] }
+        spending: {}       // { periodKey: [{ id, amount, category, note, date }] }
       };
     }
 
@@ -453,72 +481,84 @@
       document.getElementById('paycheckAmountInput').value = state.paycheckAmount;
       document.getElementById('anchorPaydayInput').value = state.anchorPayday;
 
-      // Render Period Switcher
+      // Render Period Switcher (Single scrollable row)
       const periodTabs = document.getElementById('periodTabs');
       periodTabs.innerHTML = periods.map(p => {
         const active = p.idx === activePeriod.idx;
-        return `<button onclick="selectPeriod(${p.idx})" class="p-2.5 rounded-xl border text-left transition ${
+        return `<button onclick="selectPeriod(${p.idx})" class="shrink-0 min-w-[145px] p-2.5 rounded-xl border text-left transition ${
           active
             ? 'bg-slate-900 text-white border-slate-900 dark:bg-emerald-600 dark:border-emerald-600 shadow-sm'
             : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800'
         }">
           <div class="text-[10px] font-bold uppercase opacity-75">Paycheck ${p.idx + 1}</div>
-          <div class="text-xs sm:text-sm font-bold truncate">${p.label}</div>
+          <div class="text-xs sm:text-sm font-bold whitespace-nowrap">${p.label}</div>
         </button>`;
       }).join('');
 
       // Bills for active period
-      const periodBills = state.bills.filter(b => billMatchesPeriod(b, activePeriod));
-      const periodBillsTotal = periodBills.reduce((s, b) => s + Number(b.amount || 0), 0);
+      const periodBills = state.bills
+        .filter(b => billMatchesPeriod(b, activePeriod))
+        .sort((a, b) => Number(a.dueDay) - Number(b.dueDay));
 
-      // Spending for active period
+      const billsTotal = periodBills.reduce((s, b) => s + Number(b.amount || 0), 0);
       const periodSpendList = state.spending[activePeriod.key] || [];
       const periodSpendTotal = periodSpendList.reduce((s, x) => s + Number(x.amount || 0), 0);
-
-      const safeToSpend = Number(state.paycheckAmount || 0) - periodBillsTotal - periodSpendTotal;
+      const safeToSpend = Number(state.paycheckAmount || 0) - billsTotal - periodSpendTotal;
 
       document.getElementById('summaryIncome').textContent = fmt(state.paycheckAmount);
-      document.getElementById('summaryBills').textContent = fmt(periodBillsTotal);
+      document.getElementById('summaryBills').textContent = fmt(billsTotal);
       document.getElementById('summarySpending').textContent = fmt(periodSpendTotal);
       document.getElementById('summarySafe').textContent = fmt(safeToSpend);
       document.getElementById('summaryDaily').textContent = `${fmt(safeToSpend / 14)}/day`;
       document.getElementById('periodSpendingTotal').textContent = fmt(periodSpendTotal);
 
-      // Payment source summary bar
-      const sources = ['CitiCC', 'CapOne', 'Chase', 'CapOneCC'];
-      document.getElementById('sourceSummaryBar').innerHTML = sources.map(src => {
-        const sum = periodBills
-          .filter(b => (b.tags || []).some(t => t.toLowerCase() === src.toLowerCase()))
-          .reduce((a, b) => a + Number(b.amount || 0), 0);
-        if (sum === 0) return '';
-        return `<span class="px-2.5 py-1 rounded-full text-xs font-semibold ${tagColor(src)}">#${src}: ${fmt(sum)}</span>`;
-      }).join('');
+      // Payment source quick summary for this paycheck
+      const srcTotals = {};
+      periodBills.forEach(b => {
+        const src = (b.tags || []).find(t => ['citicc', 'capone', 'chase', 'caponecc'].includes(t.toLowerCase()));
+        if (src) srcTotals[src] = (srcTotals[src] || 0) + Number(b.amount || 0);
+      });
+      document.getElementById('sourceSummaryBar').innerHTML = Object.entries(srcTotals)
+        .map(([k, v]) => `<span class="px-2.5 py-1 rounded-full text-xs font-semibold ${tagColor(k)}">#${k}: ${fmt(v)}</span>`)
+        .join('');
 
-      // Tag Filter Bar
-      const allTags = ['All', ...new Set(periodBills.flatMap(b => b.tags || []))];
-      document.getElementById('tagFilterBar').innerHTML = allTags.map(tag => {
-        const active = state.activeTagFilter === tag;
-        return `<button onclick="setTag('${tag}')" class="px-3 py-1 rounded-full text-xs font-semibold border transition ${
+      // Status Filter Bar (Unpaid default, Paid, All Bills)
+      const paidCount = periodBills.filter(b => Boolean(state.paidMap[`${activePeriod.key}_${b.id}`])).length;
+      const unpaidCount = periodBills.length - paidCount;
+      const statusOptions = [
+        { key: 'Unpaid', label: `Unpaid (${unpaidCount})` },
+        { key: 'Paid', label: `Paid (${paidCount})` },
+        { key: 'All', label: `All Bills (${periodBills.length})` }
+      ];
+      document.getElementById('tagFilterBar').innerHTML = statusOptions.map(opt => {
+        const active = state.activeStatusFilter === opt.key;
+        return `<button onclick="setStatusFilter('${opt.key}')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold border transition ${
           active
             ? 'bg-slate-900 text-white border-slate-900 dark:bg-white dark:text-slate-900 dark:border-white'
             : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300'
-        }">${tag === 'All' ? 'All Bills' : '#' + tag}</button>`;
+        }">${opt.label}</button>`;
       }).join('');
 
       // Filtered Bills List
-      const visibleBills = state.activeTagFilter === 'All'
-        ? periodBills
-        : periodBills.filter(b => (b.tags || []).includes(state.activeTagFilter));
+      const visibleBills = periodBills.filter(b => {
+        const isPaid = Boolean(state.paidMap[`${activePeriod.key}_${b.id}`]);
+        if (state.activeStatusFilter === 'Unpaid') return !isPaid;
+        if (state.activeStatusFilter === 'Paid') return isPaid;
+        return true;
+      });
 
       const billsList = document.getElementById('billsList');
       if (visibleBills.length === 0) {
-        billsList.innerHTML = `<div class="bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700 rounded-2xl p-6 text-center text-sm text-slate-500">No bills in this view.</div>`;
+        const emptyMsg = state.activeStatusFilter === 'Unpaid'
+          ? 'All bills for this paycheck are paid!'
+          : 'No bills in this view.';
+        billsList.innerHTML = `<div class="bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700 rounded-2xl p-6 text-center text-sm text-slate-500">${emptyMsg}</div>`;
       } else {
         billsList.innerHTML = visibleBills.map(b => {
           const paidKey = `${activePeriod.key}_${b.id}`;
           const isPaid = Boolean(state.paidMap[paidKey]);
           const tagsHtml = (b.tags || []).map(t => `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${tagColor(t)}">#${t}</span>`).join(' ');
-          return `<div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3.5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${isPaid ? 'opacity-60' : ''}">
+          return `<div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3.5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${isPaid ? 'opacity-65' : ''}">
             <div class="flex items-start gap-3">
               <button onclick="togglePaid('${activePeriod.key}', '${b.id}')" class="mt-0.5 w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0 transition ${
                 isPaid ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-slate-300 dark:border-slate-600'
@@ -536,31 +576,50 @@
                 <span class="text-xs font-bold text-slate-400">$</span>
                 <input type="number" step="0.01" value="${b.amount}" onchange="updateAmount('${b.id}', this.value)" class="w-20 bg-transparent text-sm font-extrabold text-right focus:outline-none" />
               </div>
-              <button onclick="moveBill('${b.id}', -1)" title="Move to previous paycheck" class="px-2 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">←</button>
-              <button onclick="moveBill('${b.id}', 1)" title="Move to next paycheck" class="px-2 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">→</button>
-              <button onclick="openEditBill('${b.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold hover:bg-slate-200 dark:hover:bg-slate-700">Edit</button>
+              <button onclick="openEditBill('${b.id}')" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold hover:bg-slate-200 dark:hover:bg-slate-700">Edit</button>
             </div>
           </div>`;
         }).join('');
       }
 
-      // Active Period Spending List
+      // Active Period Spending Roll-up (Sorted Newest to Oldest, Date-Stamped, Editable)
+      const sortedSpendList = [...periodSpendList].sort((a, b) => {
+        const da = a.date ? new Date(a.date).getTime() : 0;
+        const db = b.date ? new Date(b.date).getTime() : 0;
+        return db - da;
+      });
+      const rollupLabel = document.getElementById('spendingRollupLabel');
+      if (rollupLabel) {
+        rollupLabel.textContent = `${sortedSpendList.length} expense${sortedSpendList.length === 1 ? '' : 's'} logged · ${fmt(periodSpendTotal)}`;
+      }
+      const rollupDetails = document.getElementById('spendingRollupDetails');
+      if (rollupDetails && sortedSpendList.length === 1) {
+        rollupDetails.open = true;
+      }
+
       const spendingListEl = document.getElementById('spendingList');
-      if (periodSpendList.length === 0) {
+      if (sortedSpendList.length === 0) {
         spendingListEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-2">No spending logged for this paycheck yet.</p>`;
       } else {
-        spendingListEl.innerHTML = periodSpendList.map(item => `
-          <div class="flex items-center justify-between bg-slate-50 dark:bg-slate-800/60 rounded-xl px-3 py-2">
-            <div>
-              <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300">${item.category}</span>
-              <span class="text-xs text-slate-600 dark:text-slate-300 ml-1.5">${item.note || ''}</span>
+        spendingListEl.innerHTML = sortedSpendList.map(item => {
+          const dateStr = item.date
+            ? new Date(item.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+            : 'No date';
+          return `<div class="flex items-center justify-between gap-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2">
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300">${item.category}</span>
+                <span class="text-[11px] text-slate-400">${dateStr}</span>
+              </div>
+              ${item.note ? `<div class="text-xs text-slate-600 dark:text-slate-300 mt-0.5 truncate">${item.note}</div>` : ''}
             </div>
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-2 shrink-0">
               <span class="text-sm font-bold">${fmt(item.amount)}</span>
-              <button onclick="deleteSpending('${activePeriod.key}', '${item.id}')" class="text-xs text-rose-500 hover:text-rose-700 font-bold">✕</button>
+              <button onclick="editSpending('${activePeriod.key}', '${item.id}')" class="text-[11px] font-semibold px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">Edit</button>
+              <button onclick="deleteSpending('${activePeriod.key}', '${item.id}')" class="text-xs text-rose-500 hover:text-rose-700 font-bold px-1">✕</button>
             </div>
-          </div>
-        `).join('');
+          </div>`;
+        }).join('');
       }
 
       renderCategoriesAndDebt();
@@ -595,13 +654,16 @@
         const list = state.bills.filter(b => (b.tags || []).some(t => t.toLowerCase() === c.tag.toLowerCase()));
         const monthly = list.reduce((a, b) => a + Number(b.amount || 0), 0);
         const bal = list.reduce((a, b) => a + Number(b.balance || 0), 0);
-        return `<div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm flex items-center justify-between">
+        return `<button onclick="openCategorySnapshot('${c.name}', '${c.tag}')" class="w-full text-left bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-emerald-500 dark:hover:border-emerald-500 rounded-2xl p-4 shadow-sm flex items-center justify-between transition">
           <div>
             <div class="font-bold text-sm">${c.name}</div>
             <div class="text-xs text-slate-500 dark:text-slate-400">${list.length} bills · Bal: ${fmt(bal)}</div>
           </div>
-          <div class="text-right font-extrabold text-base">${fmt(monthly)}/mo</div>
-        </div>`;
+          <div class="text-right">
+            <div class="font-extrabold text-base">${fmt(monthly)}/mo</div>
+            <div class="text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">Tap to view →</div>
+          </div>
+        </button>`;
       }).join('');
 
       const debtBills = state.bills.filter(b => (b.tags || []).some(t => ['cc', 'loan'].includes(t.toLowerCase())));
@@ -663,7 +725,7 @@
 
     // Global Action Handlers
     window.selectPeriod = (idx) => { state.selectedPeriodIdx = idx; saveState(); render(); };
-    window.setTag = (tag) => { state.activeTagFilter = tag; render(); };
+    window.setStatusFilter = (status) => { state.activeStatusFilter = status; render(); };
     window.togglePaid = (periodKey, billId) => {
       const k = `${periodKey}_${billId}`;
       state.paidMap[k] = !state.paidMap[k];
@@ -686,6 +748,37 @@
       state.spending[periodKey] = (state.spending[periodKey] || []).filter(x => x.id !== itemId);
       saveState(); render();
     };
+    window.editSpending = (periodKey, itemId) => {
+      const item = (state.spending[periodKey] || []).find(x => x.id === itemId);
+      if (!item) return;
+      document.getElementById('spendEditId').value = item.id;
+      document.getElementById('spendAmount').value = item.amount;
+      document.getElementById('spendCategory').value = item.category;
+      document.getElementById('spendNote').value = item.note || '';
+      document.getElementById('spendSubmitBtn').textContent = 'Save';
+      document.getElementById('spendAmount').focus();
+    };
+    window.openCategorySnapshot = (name, tag) => {
+      const list = state.bills.filter(b => (b.tags || []).some(t => t.toLowerCase() === tag.toLowerCase()));
+      const total = list.reduce((a, b) => a + Number(b.amount || 0), 0);
+      document.getElementById('snapshotTitle').textContent = name;
+      document.getElementById('snapshotSubtitle').textContent = `${list.length} bill${list.length === 1 ? '' : 's'} · ${fmt(total)}/mo`;
+      document.getElementById('snapshotBillsList').innerHTML = list.length === 0
+        ? `<p class="text-sm text-slate-500 py-4 text-center">No bills in this category.</p>`
+        : list.map(b => `
+          <div class="py-2.5 flex items-center justify-between">
+            <div>
+              <div class="text-sm font-semibold">${b.title}</div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400">Due day ${b.dueDay}${b.balance > 0 ? ' · Bal: ' + fmt(b.balance) : ''}</div>
+            </div>
+            <div class="text-sm font-extrabold">${fmt(b.amount)}</div>
+          </div>
+        `).join('');
+      document.getElementById('categorySnapshotModal').classList.remove('hidden');
+    };
+    document.getElementById('closeSnapshotBtn').addEventListener('click', () => {
+      document.getElementById('categorySnapshotModal').classList.add('hidden');
+    });
 
     // Modal Handlers
     window.openEditBill = (billId) => {
@@ -698,14 +791,25 @@
       document.getElementById('billDueDay').value = b.dueDay;
       document.getElementById('billTags').value = (b.tags || []).join(', ');
       document.getElementById('billBalance').value = b.balance || '';
+      document.getElementById('modalMoveRow').classList.remove('hidden');
       document.getElementById('deleteBillBtn').classList.remove('hidden');
       document.getElementById('billModal').classList.remove('hidden');
     };
+
+    document.getElementById('modalMovePrevBtn').addEventListener('click', () => {
+      const id = document.getElementById('billId').value;
+      if (id) moveBill(id, -1);
+    });
+    document.getElementById('modalMoveNextBtn').addEventListener('click', () => {
+      const id = document.getElementById('billId').value;
+      if (id) moveBill(id, 1);
+    });
 
     document.getElementById('addBillBtn').addEventListener('click', () => {
       document.getElementById('billModalTitle').textContent = 'Add Bill';
       document.getElementById('billForm').reset();
       document.getElementById('billId').value = '';
+      document.getElementById('modalMoveRow').classList.add('hidden');
       document.getElementById('deleteBillBtn').classList.add('hidden');
       document.getElementById('billModal').classList.remove('hidden');
     });
@@ -732,20 +836,20 @@
       const entry = {
         id,
         title: document.getElementById('billTitle').value.trim(),
-        amount: Number(document.getElementById('billAmount').value) || 0,
+        amount: Math.max(0, Number(document.getElementById('billAmount').value) || 0),
         dueDay: Math.max(1, Math.min(31, Number(document.getElementById('billDueDay').value) || 1)),
         tags,
-        balance: Number(document.getElementById('billBalance').value) || 0
+        balance: Math.max(0, Number(document.getElementById('billBalance').value) || 0)
       };
-      const idx = state.bills.findIndex(b => b.id === id);
-      if (idx >= 0) state.bills[idx] = entry;
+      const existingIdx = state.bills.findIndex(b => b.id === id);
+      if (existingIdx >= 0) state.bills[existingIdx] = entry;
       else state.bills.push(entry);
       saveState();
       document.getElementById('billModal').classList.add('hidden');
       render();
     });
 
-    // Spending Form
+    // Spending Form (Add & Edit)
     document.getElementById('spendingForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const periods = getPeriods();
@@ -753,13 +857,26 @@
       const amt = Number(document.getElementById('spendAmount').value);
       if (!amt || amt <= 0) return;
       if (!state.spending[key]) state.spending[key] = [];
-      state.spending[key].push({
-        id: 'sp_' + Date.now(),
-        amount: amt,
-        category: document.getElementById('spendCategory').value,
-        note: document.getElementById('spendNote').value.trim()
-      });
+      const editId = document.getElementById('spendEditId').value;
+      if (editId) {
+        const existing = state.spending[key].find(x => x.id === editId);
+        if (existing) {
+          existing.amount = amt;
+          existing.category = document.getElementById('spendCategory').value;
+          existing.note = document.getElementById('spendNote').value.trim();
+        }
+      } else {
+        state.spending[key].push({
+          id: 'sp_' + Date.now(),
+          amount: amt,
+          category: document.getElementById('spendCategory').value,
+          note: document.getElementById('spendNote').value.trim(),
+          date: new Date().toISOString()
+        });
+      }
       document.getElementById('spendingForm').reset();
+      document.getElementById('spendEditId').value = '';
+      document.getElementById('spendSubmitBtn').textContent = 'Add';
       saveState(); render();
     });
 
